@@ -25,6 +25,12 @@ export interface Payment {
   notes?: string;
   proofUrl?: string | null;
   receivedBy?: string | { _id: string; name: string; email: string };
+  providerRef?: string | null;
+  gatewayPaymentId?: string | null;
+  gatewayFee?: number;
+  gatewayTax?: number;
+  gatewayNet?: number;
+  source?: string;
   createdAt: string;
   updatedAt: string;
 }

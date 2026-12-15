@@ -15,6 +15,8 @@ export interface AdminUser {
   companyName?: string | null;
   locationId?: string | null;
   locationName?: string | null;
+  /** Staff / trainer / sales are pinned to their home branch. */
+  branchLocked?: boolean;
 }
 
 export interface AdminLoginResponse {

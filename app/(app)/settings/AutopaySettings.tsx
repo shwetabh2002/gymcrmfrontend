@@ -113,10 +113,10 @@ export default function AutopaySettings() {
     },
     {
       id: "rzp",
-      title: "Connect Razorpay",
+      title: "Platform payments ready",
       detail:
-        "Scroll to Payments — Razorpay on this page and click Connect with Razorpay.",
-      done: !!rzp?.connected,
+        "No gym Razorpay connect needed. Member collections run on platform Razorpay; set Wallet payout details to withdraw.",
+      done: !!rzp?.connected || !!rzp?.centralizedReady || !!rzp?.memberPaymentsCentralized,
       kind: "live",
     },
     {

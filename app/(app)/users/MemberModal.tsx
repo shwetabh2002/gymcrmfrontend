@@ -46,6 +46,7 @@ interface Props {
   open: boolean;
   onClose: () => void;
   existing?: Member | null;
+  retrySeed?: Member | null;
 }
 
 type FormState = {
@@ -119,13 +120,26 @@ const EMPTY: FormState = {
   sendEmail: true,
 };
 
-/** Opens WhatsApp with pre-filled payment message (staff taps Send). */
-function openWhatsAppShare(url: string | null | undefined) {
-  if (!url || typeof window === "undefined") return;
-  window.open(url, "_blank", "noopener,noreferrer");
+function formatExpiryCountdown(expiresAt?: string | null, nowMs = Date.now()) {
+  if (!expiresAt) return "—";
+  const target = new Date(expiresAt).getTime();
+  if (Number.isNaN(target)) return "—";
+  const diff = target - nowMs;
+  if (diff <= 0) return "Expired";
+  const totalSec = Math.floor(diff / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${h}h ${m}m ${s}s`;
+  return `${m}m ${s}s`;
 }
 
-export default function MemberModal({ open, onClose, existing }: Props) {
+export default function MemberModal({
+  open,
+  onClose,
+  existing,
+  retrySeed,
+}: Props) {
   const isEdit = !!existing;
   const { user } = useAuth();
   const [form, setForm] = useState<FormState>(EMPTY);
@@ -140,6 +154,9 @@ export default function MemberModal({ open, onClose, existing }: Props) {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreview, setProofPreview] = useState<string | null>(null);
+  const [nowTick, setNowTick] = useState(Date.now());
+  const [nextStatusCheckAt, setNextStatusCheckAt] = useState<number>(0);
+  const [checkingStatus, setCheckingStatus] = useState(false);
 
   const { data: plans } = usePlans();
   const createPlan = useCreatePlan();
@@ -199,26 +216,18 @@ export default function MemberModal({ open, onClose, existing }: Props) {
 
   const idPreview = `${(settings?.memberIdPrefix || "GYM").toUpperCase()}-####`;
 
-  // Poll checkout session until paid / failed / expired
+  // Stop background polling; staff triggers manual status checks.
   useEffect(() => {
-    if (!checkoutStep || !checkout?.sessionId) return;
-    if (["PAID", "FAILED", "EXPIRED", "CANCELLED"].includes(checkout.status)) {
-      return;
-    }
-    const t = setInterval(async () => {
-      try {
-        const s = await checkoutApi.get(checkout.sessionId);
-        setCheckout(s);
-        if (s.status === "PAID") {
-          clearInterval(t);
-          onClose();
-        }
-      } catch {
-        /* ignore transient poll errors */
-      }
-    }, 2500);
+    if (!checkoutStep) return;
+    setNextStatusCheckAt(Date.now() + 15000);
+  }, [checkoutStep, checkout?.sessionId]);
+
+  // Live countdown for link/session expiry.
+  useEffect(() => {
+    if (!checkoutStep || !checkout?.expiresAt) return;
+    const t = setInterval(() => setNowTick(Date.now()), 1000);
     return () => clearInterval(t);
-  }, [checkoutStep, checkout?.sessionId, checkout?.status, onClose]);
+  }, [checkoutStep, checkout?.expiresAt]);
 
   useEffect(() => {
     if (!open) {
@@ -291,14 +300,40 @@ export default function MemberModal({ open, onClose, existing }: Props) {
       });
     } else {
       const defaultLoc =
+        retrySeed?.locationId ||
         user?.locationId ||
         locations.find((l) => l.isDefault)?.id ||
         locations[0]?.id ||
         "";
+      const retryPlanActive = retrySeed?.planId
+        ? activePlans.some((p) => p._id === retrySeed.planId)
+        : false;
       setForm({
         ...EMPTY,
+        name: retrySeed?.name ?? "",
+        phone: (() => {
+          const raw = String(
+            retrySeed?.contactNumber || retrySeed?.phone || "",
+          ).replace(/\D/g, "");
+          if (raw.length > 10) return raw.slice(-10);
+          return raw;
+        })(),
+        countryCode: retrySeed?.countryCode || "+91",
+        email: retrySeed?.email || "",
         registrationDate: today(),
         startingDate: today(),
+        planId: retryPlanActive ? retrySeed?.planId || "" : "",
+        amount:
+          typeof retrySeed?.amount === "number" ? Number(retrySeed.amount) : "",
+        received:
+          typeof retrySeed?.received === "number"
+            ? Number(retrySeed.received)
+            : "",
+        pending:
+          typeof retrySeed?.pending === "number" ? Number(retrySeed.pending) : "",
+        dueReminderDate: retrySeed?.dueReminderDate
+          ? String(retrySeed.dueReminderDate).slice(0, 10)
+          : "",
         locationId: defaultLoc,
       });
     }
@@ -314,7 +349,17 @@ export default function MemberModal({ open, onClose, existing }: Props) {
       return null;
     });
     setLinkCopied(false);
-  }, [existing, open, user?.locationId, locations, settings?.autopayEnabled, settings?.featureAutopayUnlocked, settings?.autopayEntitled]);
+  }, [
+    existing,
+    open,
+    retrySeed,
+    user?.locationId,
+    locations,
+    activePlans,
+    settings?.autopayEnabled,
+    settings?.featureAutopayUnlocked,
+    settings?.autopayEntitled,
+  ]);
 
   const onPhotoPick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -348,6 +393,66 @@ export default function MemberModal({ open, onClose, existing }: Props) {
       if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev);
       return URL.createObjectURL(file);
     });
+  };
+
+  const handleResumeLastCheckout = async () => {
+    const sessionId = retrySeed?.lastCheckoutSessionId;
+    if (!sessionId) {
+      setError("No previous checkout session found for this member.");
+      return;
+    }
+    setCheckoutBusy(true);
+    setError("");
+    try {
+      const session = await checkoutApi.get(sessionId);
+      if (session.status === "PAID") {
+        setError("Last checkout already paid. Please refresh members list.");
+        return;
+      }
+      if (session.status === "CANCELLED") {
+        setError("Last checkout was cancelled. Generate a new payment link.");
+        return;
+      }
+      setCheckout(session);
+      setCheckoutStep(true);
+      setNextStatusCheckAt(Date.now() + 15000);
+    } catch (e: any) {
+      setError(
+        e?.response?.data?.message ??
+          "Could not resume previous checkout. Generate a new link.",
+      );
+    } finally {
+      setCheckoutBusy(false);
+    }
+  };
+
+  const handleManualStatusCheck = async () => {
+    if (!checkout?.sessionId) return;
+    if (Date.now() < nextStatusCheckAt) return;
+    setCheckingStatus(true);
+    setError("");
+    try {
+      const s = await checkoutApi.get(checkout.sessionId);
+      setCheckout(s);
+      setNextStatusCheckAt(Date.now() + 15000);
+      if (s.status === "PAID") {
+        onClose();
+        return;
+      }
+      if (
+        s.status === "FAILED" ||
+        s.status === "EXPIRED" ||
+        s.status === "CANCELLED"
+      ) {
+        setError(s.failureReason || `Checkout is ${s.status}.`);
+      } else {
+        setError("Payment not confirmed yet. 15 sec baad phir check karein.");
+      }
+    } catch (e: any) {
+      setError(e?.response?.data?.message ?? "Could not check payment status.");
+    } finally {
+      setCheckingStatus(false);
+    }
   };
 
   const applyPlan = (planId: string, startingDate?: string) => {
@@ -584,13 +689,7 @@ export default function MemberModal({ open, onClose, existing }: Props) {
           });
           setCheckout(session);
           setCheckoutStep(true);
-          if (
-            session.whatsappUrl &&
-            !session.whatsappSent &&
-            session.whatsappMode === "wa_me"
-          ) {
-            openWhatsAppShare(session.whatsappUrl);
-          }
+          setNextStatusCheckAt(Date.now() + 15000);
         } finally {
           setCheckoutBusy(false);
         }
@@ -637,9 +736,20 @@ export default function MemberModal({ open, onClose, existing }: Props) {
       }
       onClose();
     } catch (err: any) {
-      setError(
+      const rawMessage =
         err?.response?.data?.message ??
-          (isEdit ? "Update failed." : "Create failed."),
+        (isEdit ? "Update failed." : "Create failed.");
+      if (
+        typeof rawMessage === "string" &&
+        rawMessage.toLowerCase().includes("authentication failed")
+      ) {
+        setError(
+          "Razorpay authentication failed. Payment Settings me Razorpay connection / API keys verify karke dobara try karein.",
+        );
+        return;
+      }
+      setError(
+        rawMessage,
       );
     }
   };
@@ -688,35 +798,33 @@ export default function MemberModal({ open, onClose, existing }: Props) {
               <>
                 <div className={styles.scrollBody}>
                   <div className={styles.sectionLabel}>Waiting for payment</div>
-                  <div className={styles.fields}>
+                  <div className={styles.checkoutPanel}>
                     <p className={styles.modalSubtitle}>
                       Status: <strong>{checkout.status}</strong>
                       {checkout.enableAutopay
                         ? " · UPI Autopay mandate"
                         : " · One-time payment (no Autopay)"}
                     </p>
-                    <p className={styles.hint} style={{ marginBottom: 12 }}>
+                    <p className={styles.hint} style={{ marginBottom: 8 }}>
                       {checkout.enableAutopay
                         ? "Member ko QR scan karwao — UPI app mein 1st payment + Autopay mandate approve hoga."
                         : "Member ko QR scan karwao (ya link share karo) — sirf 1 baar ki payment hogi, koi Autopay mandate nahi lagega."}
                     </p>
+                    <div className={styles.checkoutMetaRow}>
+                      <span className={styles.checkoutExpiryChip}>
+                        Expires in{" "}
+                        {formatExpiryCountdown(checkout.expiresAt, nowTick)}
+                      </span>
+                      <span className={styles.hint}>
+                        {new Date(checkout.expiresAt).toLocaleString("en-IN")}
+                      </span>
+                    </div>
                     {checkout.qrData ? (
-                      <div style={{ textAlign: "center", margin: "16px 0" }}>
-                        <div
-                          style={{
-                            display: "inline-block",
-                            borderRadius: 8,
-                            border: "1px solid var(--border)",
-                            background: "#fff",
-                            padding: 8,
-                          }}
-                        >
-                          <PaymentQr value={checkout.qrData} size={220} />
+                      <div className={styles.checkoutQrWrap}>
+                        <div className={styles.checkoutQrCard}>
+                          <PaymentQr value={checkout.qrData} size={248} />
                         </div>
-                        <p
-                          className={styles.hint}
-                          style={{ marginTop: 10, fontWeight: 600 }}
-                        >
+                        <p className={styles.checkoutQrCaption}>
                           {checkout.enableAutopay
                             ? "Scan to pay & set up UPI Autopay"
                             : "Scan with UPI app to pay"}
@@ -782,11 +890,35 @@ export default function MemberModal({ open, onClose, existing }: Props) {
                   </button>
                   <button
                     className={styles.btnSecondary}
+                    onClick={handleManualStatusCheck}
+                    disabled={
+                      checkingStatus ||
+                      Math.max(
+                        0,
+                        Math.ceil((nextStatusCheckAt - nowTick) / 1000),
+                      ) > 0
+                    }
+                  >
+                    {checkingStatus
+                      ? "Checking..."
+                      : Math.max(
+                            0,
+                            Math.ceil((nextStatusCheckAt - nowTick) / 1000),
+                          ) > 0
+                        ? `Check in ${Math.max(
+                            0,
+                            Math.ceil((nextStatusCheckAt - nowTick) / 1000),
+                          )}s`
+                        : "Check payment status"}
+                  </button>
+                  <button
+                    className={styles.btnSecondary}
                     onClick={async () => {
                       setCheckoutBusy(true);
                       try {
                         const s = await checkoutApi.resend(checkout.sessionId);
                         setCheckout(s);
+                        setNextStatusCheckAt(Date.now() + 15000);
                       } catch (e: any) {
                         setError(e?.response?.data?.message || "Resend failed");
                       } finally {
@@ -951,6 +1083,39 @@ export default function MemberModal({ open, onClose, existing }: Props) {
 
                   {!isEdit && (
                     <>
+                      {retrySeed ? (
+                        <div className={styles.fields}>
+                          <div
+                            style={{
+                              border: "1px solid rgba(15,118,110,0.28)",
+                              background: "rgba(15,118,110,0.08)",
+                              color: "var(--text)",
+                              borderRadius: 8,
+                              padding: "10px 12px",
+                              fontSize: 12,
+                              marginBottom: 8,
+                            }}
+                          >
+                            Previous payment failed for this member. Details edit
+                            karke `Generate One-Time / Autopay QR-Link` se payment
+                            retry karein.
+                          </div>
+                          {retrySeed.lastCheckoutSessionId ? (
+                            <button
+                              type="button"
+                              className={styles.btnSecondary}
+                              onClick={handleResumeLastCheckout}
+                              disabled={isPending}
+                              style={{ alignSelf: "flex-start" }}
+                            >
+                              {retrySeed.lastCheckoutStatus === "PENDING" ||
+                              retrySeed.lastCheckoutStatus === "MANDATE_PENDING"
+                                ? "Resume last checkout"
+                                : "Open last checkout"}
+                            </button>
+                          ) : null}
+                        </div>
+                      ) : null}
                       <div className={styles.sectionLabel}>
                         Membership & Payment
                       </div>

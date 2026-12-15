@@ -65,6 +65,25 @@ export const API_CONFIG = {
       `/autopay/mandate/${subscriptionId}/cancel`,
   },
 
+  WALLET: {
+    SUMMARY: "/wallet/summary",
+    LEDGER: "/wallet/ledger",
+    PAYOUT_PROFILE: "/wallet/payout-profile",
+    WITHDRAW: "/wallet/withdraw",
+    PAYOUT_REQUESTS: "/wallet/payout-requests",
+    CANCEL_REQUEST: (id: string) => `/wallet/payout-requests/${id}/cancel`,
+    ADMIN_OVERVIEW: "/wallet/admin/overview",
+    ADMIN_WALLETS: "/wallet/admin/wallets",
+    ADMIN_COMPANY_LEDGER: (companyId: string) =>
+      `/wallet/admin/companies/${companyId}/ledger`,
+    ADMIN_REQUESTS: "/wallet/admin/payout-requests",
+    ADMIN_APPROVE: (id: string) => `/wallet/admin/payout-requests/${id}/approve`,
+    ADMIN_REJECT: (id: string) => `/wallet/admin/payout-requests/${id}/reject`,
+    ADMIN_SYNC: (id: string) => `/wallet/admin/payout-requests/${id}/sync`,
+    ADMIN_SETTLE: (id: string) => `/wallet/admin/payout-requests/${id}`,
+    ADMIN_SWEEP: "/wallet/admin/sweep",
+  },
+
   INVOICES: {
     BASE: "/invoices",
     BY_ID: (id: string) => `/invoices/${id}`,

@@ -10,7 +10,9 @@ export default function LocationSwitcher() {
   const [rows, setRows] = useState<LocationRow[]>([]);
   const [busy, setBusy] = useState(false);
 
+  // Staff / trainers / sales work in one branch; the API refuses a switch.
   const canUse =
+    !user?.branchLocked &&
     !!user?.companyId &&
     user.role !== undefined &&
     (user.role === "SUPER_ADMIN" ? !!user.companyId : true);

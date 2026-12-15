@@ -8,6 +8,7 @@ import RazorpaySettings from "../settings/RazorpaySettings";
 import WhatsAppSettings from "../settings/WhatsAppSettings";
 import EmailTemplateSettings from "../settings/EmailTemplateSettings";
 import PaymentFeatureUnlocks from "../settings/PaymentFeatureUnlocks";
+import WalletSettings from "../settings/WalletSettings";
 import styles from "../profile/Profile.module.css";
 
 export default function PaymentSettingsPage() {
@@ -39,8 +40,8 @@ export default function PaymentSettingsPage() {
           <h1 className={styles.pageTitle}>Payment settings</h1>
           <p className={styles.pageDesc}>
             {user?.companyName
-              ? `Razorpay, UPI Autopay, WhatsApp and email for ${user.companyName}.`
-              : "Razorpay, UPI Autopay, WhatsApp and email for the selected gym."}
+              ? `Wallet payouts, UPI Autopay, WhatsApp and email for ${user.companyName}.`
+              : "Wallet payouts, UPI Autopay, WhatsApp and email for the selected gym."}
           </p>
         </div>
       </motion.div>
@@ -57,6 +58,7 @@ export default function PaymentSettingsPage() {
           <PaymentFeatureUnlocks />
           <AutopaySettings />
           <RazorpaySettings />
+          <WalletSettings />
           <WhatsAppSettings />
           <EmailTemplateSettings />
         </>

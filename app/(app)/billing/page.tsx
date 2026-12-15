@@ -22,7 +22,6 @@ import {
 } from "@/lib/rbac";
 import { useGymSettings } from "@/services/gym-settings/gym-settings.hooks";
 import { resolveInvoiceTax, resolveRecordTax, formatAmountWithGstInline } from "@/lib/tax";
-import { MoneyWithGst } from "@/components/MoneyWithGst";
 import { RowActions } from "@/components/RowActions";
 import { EASE_OUT_EXPO } from "@/config/motion";
 import {
@@ -75,6 +74,13 @@ function mopBadgeClass(mode: string) {
   if (m === "UPI") return styles.badgeUpi;
   if (m === "CARD") return styles.badgeCard;
   return styles.badgePaid;
+}
+
+function money(n: number) {
+  return `₹${n.toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 }
 
 type BillingLaunch = {
@@ -189,6 +195,22 @@ function BillingPageInner() {
   // rows this page was handed.
   const filteredPayments = payments ?? [];
   const filteredSubs = subs ?? [];
+  const paymentFeeTotals = useMemo(() => {
+    return filteredPayments.reduce(
+      (acc, p) => {
+        const gross = Number(p.amount) || 0;
+        const fee = Number(p.gatewayFee) || 0;
+        const tax = Number(p.gatewayTax) || 0;
+        const net = Number(p.gatewayNet) || gross - fee - tax;
+        acc.gross += gross;
+        acc.fee += fee;
+        acc.tax += tax;
+        acc.net += net;
+        return acc;
+      },
+      { gross: 0, fee: 0, tax: 0, net: 0 },
+    );
+  }, [filteredPayments]);
 
   const STATS = [
     {
@@ -215,6 +237,20 @@ function BillingPageInner() {
       val: revenue ? `₹${revenue.pending.amount.toLocaleString("en-IN")}` : "—",
       sub: `${revenue?.pending.subscriptions ?? 0} subscriptions`,
     },
+    ...(tab === "payments"
+      ? [
+          {
+            label: "Gateway Fee (page)",
+            val: money(paymentFeeTotals.fee + paymentFeeTotals.tax),
+            sub: `fee ${money(paymentFeeTotals.fee)} + tax ${money(paymentFeeTotals.tax)}`,
+          },
+          {
+            label: "Net Settled (page)",
+            val: money(paymentFeeTotals.net),
+            sub: `gross ${money(paymentFeeTotals.gross)}`,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -344,7 +380,7 @@ function BillingPageInner() {
             <FilterField label="Payment mode">
               <FilterSelect value={modeFilter} onChange={setModeFilter}>
                 <option value="ALL">All modes</option>
-                {["CASH", "CARD", "UPI", "BANK_TRANSFER"].map((m) => (
+                {["CASH", "CARD", "UPI", "ONLINE", "BANK_TRANSFER"].map((m) => (
                   <option key={m} value={m}>
                     {m.replace("_", " ")}
                   </option>
@@ -567,10 +603,13 @@ function BillingPageInner() {
                     <tr>
                       <th>Member</th>
                       <th>Contact</th>
-                      <th>Amount</th>
+                      <th>Gross</th>
+                      <th>Fee</th>
+                      <th>Tax</th>
+                      <th>Net</th>
                       <th>Mode</th>
                       <th>Date</th>
-                      <th>Proof / Notes</th>
+                      <th>Ref / Proof / Notes</th>
                       <th />
                     </tr>
                   </thead>
@@ -578,7 +617,7 @@ function BillingPageInner() {
                     {filteredPayments.length === 0 && (
                       <tr>
                         <td
-                          colSpan={7}
+                          colSpan={10}
                           style={{
                             padding: "2.5rem",
                             textAlign: "center",
@@ -592,6 +631,10 @@ function BillingPageInner() {
                     )}
                     {filteredPayments.map((p) => {
                       const member = getPaymentMember(p);
+                      const gross = Number(p.amount) || 0;
+                      const fee = Number(p.gatewayFee) || 0;
+                      const tax = Number(p.gatewayTax) || 0;
+                      const net = Number(p.gatewayNet) || gross - fee - tax;
                       return (
                         <tr key={p._id}>
                           <td>
@@ -603,11 +646,16 @@ function BillingPageInner() {
                             {member?.phone ?? "—"}
                           </td>
                           <td className={styles.cellAmount}>
-                            <MoneyWithGst
-                              amount={p.amount}
-                              taxPercentage={taxPercentage}
-                              taxMode={taxMode}
-                            />
+                            {money(gross)}
+                          </td>
+                          <td className={styles.cellMono}>
+                            {fee > 0 ? money(fee) : "—"}
+                          </td>
+                          <td className={styles.cellMono}>
+                            {tax > 0 ? money(tax) : "—"}
+                          </td>
+                          <td className={styles.cellAmount}>
+                            {money(net)}
                           </td>
                           <td>
                             <span
@@ -622,6 +670,11 @@ function BillingPageInner() {
                             )}
                           </td>
                           <td style={{ color: "#666", fontSize: "0.82rem" }}>
+                            {p.gatewayPaymentId || p.providerRef ? (
+                              <div style={{ marginBottom: 4, color: "var(--text)" }}>
+                                Ref: {p.gatewayPaymentId || p.providerRef}
+                              </div>
+                            ) : null}
                             {p.proofUrl ? (
                               <a
                                 href={p.proofUrl}

@@ -70,6 +70,11 @@ function formatDate(dateStr?: string | null) {
   });
 }
 
+function shortReason(reason?: string | null) {
+  if (!reason) return "";
+  return reason.length > 44 ? `${reason.slice(0, 44)}...` : reason;
+}
+
 /** Rows per page. Small enough to render instantly, large enough to scan. */
 const MEMBERS_PAGE_SIZE = 25;
 
@@ -131,12 +136,20 @@ export default function UsersPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
   const [selected, setSelected] = useState<Member | null>(null);
+  const [retrySeed, setRetrySeed] = useState<Member | null>(null);
   const openCreate = () => {
     setSelected(null);
+    setRetrySeed(null);
     setModalOpen(true);
   };
   const openEdit = (m: Member) => {
     setSelected(m);
+    setRetrySeed(null);
+    setModalOpen(true);
+  };
+  const openRetryPayment = (m: Member) => {
+    setSelected(null);
+    setRetrySeed(m);
     setModalOpen(true);
   };
   const openDelete = (m: Member) => {
@@ -156,8 +169,12 @@ export default function UsersPage() {
     <div className={styles.page}>
       <MemberModal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setModalOpen(false);
+          setRetrySeed(null);
+        }}
         existing={selected}
+        retrySeed={retrySeed}
       />
       <DeleteMemberDialog
         open={deleteOpen}
@@ -413,6 +430,18 @@ export default function UsersPage() {
                       >
                         {m.memberStatus}
                       </span>
+                      {m.lastCheckoutFailureReason ? (
+                        <div
+                          style={{
+                            marginTop: 4,
+                            fontSize: 10,
+                            color: "#c45c5c",
+                          }}
+                          title={m.lastCheckoutFailureReason}
+                        >
+                          {shortReason(m.lastCheckoutFailureReason)}
+                        </div>
+                      ) : null}
                     </td>
                     <td>
                       <RowActions
@@ -421,6 +450,22 @@ export default function UsersPage() {
                             label: "View",
                             onClick: () => openView(m),
                           },
+                          ...(canCreate &&
+                          m.memberStatus === "INACTIVE" &&
+                          (m.onboardingStatus === "AWAITING_MANDATE" ||
+                            m.onboardingStatus === "AWAITING_PAYMENT" ||
+                            !!m.lastCheckoutSessionId)
+                            ? [
+                                {
+                                  label:
+                                    m.lastCheckoutStatus === "PENDING" ||
+                                    m.lastCheckoutStatus === "MANDATE_PENDING"
+                                      ? "Resume checkout"
+                                      : "Retry payment",
+                                  onClick: () => openRetryPayment(m),
+                                },
+                              ]
+                            : []),
                           ...(canUpdate
                             ? [{ label: "Edit", onClick: () => openEdit(m) }]
                             : []),

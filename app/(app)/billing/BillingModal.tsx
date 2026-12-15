@@ -847,7 +847,7 @@ export function BillingModal({
                   }
                 >
                   {(
-                    ["CASH", "UPI", "CARD", "BANK_TRANSFER"] as PaymentMode[]
+                    ["CASH", "UPI", "CARD", "ONLINE", "BANK_TRANSFER"] as PaymentMode[]
                   ).map((m) => (
                     <option key={m} value={m}>
                       {m.replace("_", " ")}

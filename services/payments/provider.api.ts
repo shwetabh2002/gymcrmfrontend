@@ -13,6 +13,8 @@ export type ProviderStatus = {
   environment?: string;
   /** Real UPI Autopay mandates need live credentials. */
   mandateCapable?: boolean;
+  memberPaymentsCentralized?: boolean;
+  centralizedReady?: boolean;
 };
 
 export type MandateInfo = {

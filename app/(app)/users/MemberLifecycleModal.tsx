@@ -32,6 +32,10 @@ function money(n: number) {
   return `₹${Number(n || 0).toLocaleString("en-IN")}`;
 }
 
+function getPaymentRef(p: Payment) {
+  return p.gatewayPaymentId || p.providerRef || p.transactionId || "—";
+}
+
 function planName(sub: MemberSubscription) {
   return typeof sub.planId === "object" && sub.planId
     ? sub.planId.name
@@ -102,12 +106,14 @@ export default function MemberLifecycleModal({
       });
     }
     for (const p of sortedPayments) {
+      const fee = Number(p.gatewayFee || 0) + Number(p.gatewayTax || 0);
+      const net = Number(p.gatewayNet ?? p.amount - fee);
       events.push({
         id: `pay-${p._id}`,
         at: new Date(p.paymentDate).getTime(),
         kind: "payment",
         title: `Payment · ${money(p.amount)}`,
-        detail: `${formatDate(p.paymentDate)} · ${p.paymentMode}${p.notes ? ` · ${p.notes}` : ""}`,
+        detail: `${formatDate(p.paymentDate)} · ${p.paymentMode} · Ref ${getPaymentRef(p)}${fee > 0 ? ` · fee ${money(fee)} · net ${money(net)}` : ""}${p.notes ? ` · ${p.notes}` : ""}`,
       });
     }
     events.sort((a, b) => a.at - b.at);
@@ -276,24 +282,53 @@ export default function MemberLifecycleModal({
                 {sortedPayments.length === 0 && !loading ? (
                   <p className={styles.hint}>No payments recorded.</p>
                 ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <div
+                    style={{ display: "flex", flexDirection: "column", gap: 10 }}
+                  >
                     {sortedPayments.map((p: Payment) => (
                       <div
                         key={p._id}
-                        style={{
-                          border: "1px solid #242424",
-                          borderRadius: 8,
-                          padding: "10px 12px",
-                          fontSize: 12,
-                          color: "#bbb",
-                        }}
+                        className={styles.lifecyclePaymentCard}
                       >
-                        <div style={{ color: "#e8e8e8", fontWeight: 600 }}>
-                          {money(p.amount)} · {p.paymentMode}
+                        <div className={styles.lifecyclePaymentHead}>
+                          <div style={{ color: "#e8e8e8", fontWeight: 700 }}>
+                            {money(p.amount)} · {p.paymentMode}
+                          </div>
+                          <div className={styles.hint}>
+                            {formatDate(p.paymentDate)}
+                          </div>
                         </div>
-                        <div>
-                          {formatDate(p.paymentDate)}
-                          {p.notes ? ` · ${p.notes}` : ""}
+                        <div className={styles.lifecyclePaymentGrid}>
+                          <span>Reference</span>
+                          <strong>{getPaymentRef(p)}</strong>
+                          <span>Source</span>
+                          <strong>{p.source || "—"}</strong>
+                          <span>Gateway Fee</span>
+                          <strong>
+                            {Number(p.gatewayFee || 0) > 0
+                              ? money(Number(p.gatewayFee || 0))
+                              : "—"}
+                          </strong>
+                          <span>Gateway Tax</span>
+                          <strong>
+                            {Number(p.gatewayTax || 0) > 0
+                              ? money(Number(p.gatewayTax || 0))
+                              : "—"}
+                          </strong>
+                          <span>Net Settled</span>
+                          <strong>
+                            {money(
+                              Number(
+                                p.gatewayNet ??
+                                  p.amount -
+                                    Number(p.gatewayFee || 0) -
+                                    Number(p.gatewayTax || 0),
+                              ),
+                            )}
+                          </strong>
+                        </div>
+                        <div className={styles.hint} style={{ marginTop: 8 }}>
+                          {p.notes ? p.notes : "No notes"}
                         </div>
                       </div>
                     ))}

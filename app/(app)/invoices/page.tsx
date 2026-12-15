@@ -6,6 +6,7 @@ import styles from "./Invoices.module.css";
 import {
   useInvoicesPaged,
   useDeleteInvoice,
+  useInvoiceById,
 } from "@/services/invoices/invoices.hooks";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { Invoice } from "@/services/invoices/invoices.api";
@@ -93,6 +94,9 @@ export default function InvoicesPage() {
   const [amountMax, setAmountMax] = useState("");
   const [page, setPage] = useState(1);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const selectedInvoiceId = selectedInvoice?._id || "";
+  const { data: selectedInvoiceFull, isLoading: loadingSelectedInvoice } =
+    useInvoiceById(selectedInvoiceId);
   const [taxEditInvoice, setTaxEditInvoice] = useState<Invoice | null>(null);
   const [mounted, setMounted] = useState(false);
   const debouncedSearch = useDebouncedValue(search, 300);
@@ -477,7 +481,8 @@ export default function InvoicesPage() {
                 >
                   <div className={styles.invoiceViewHeader}>
                     <h2 className={styles.invoiceViewTitle}>
-                      Invoice {selectedInvoice.invoiceNumber}
+                      Invoice{" "}
+                      {(selectedInvoiceFull || selectedInvoice).invoiceNumber}
                     </h2>
                     <button
                       className={styles.closeBtn}
@@ -487,24 +492,33 @@ export default function InvoicesPage() {
                     </button>
                   </div>
                   <div className={styles.invoiceViewContent}>
-                    <InvoiceTemplate
-                      invoiceNumber={selectedInvoice.invoiceNumber}
-                      invoiceDate={selectedInvoice.invoiceDate}
-                      dueDate={selectedInvoice.dueDate}
-                      memberName={getMember(selectedInvoice)?.name || ""}
-                      memberContact={getMember(selectedInvoice)?.phone || ""}
-                      memberInstagram={undefined}
-                      {...invoiceDocumentDetails(selectedInvoice)}
-                      items={selectedInvoice.items}
-                      subtotal={selectedInvoice.subtotal}
-                      taxPercentage={selectedInvoice.taxPercentage}
-                      taxAmount={selectedInvoice.taxAmount || 0}
-                      totalAmount={selectedInvoice.totalAmount}
-                      notes={selectedInvoice.notes}
-                      {...invoiceBrandFromLocation(selectedInvoice)}
-                      taxMode={selectedInvoice.taxMode}
-                      showActions={true}
-                    />
+                    {loadingSelectedInvoice ? (
+                      <p style={{ padding: 16, color: "#666" }}>
+                        Loading latest invoice details...
+                      </p>
+                    ) : (() => {
+                        const inv = selectedInvoiceFull || selectedInvoice;
+                        return (
+                          <InvoiceTemplate
+                            invoiceNumber={inv.invoiceNumber}
+                            invoiceDate={inv.invoiceDate}
+                            dueDate={inv.dueDate}
+                            memberName={getMember(inv)?.name || ""}
+                            memberContact={getMember(inv)?.phone || ""}
+                            memberInstagram={undefined}
+                            {...invoiceDocumentDetails(inv)}
+                            items={inv.items}
+                            subtotal={inv.subtotal}
+                            taxPercentage={inv.taxPercentage}
+                            taxAmount={inv.taxAmount || 0}
+                            totalAmount={inv.totalAmount}
+                            notes={inv.notes}
+                            {...invoiceBrandFromLocation(inv)}
+                            taxMode={inv.taxMode}
+                            showActions={true}
+                          />
+                        );
+                      })()}
                   </div>
                 </motion.div>
               </>

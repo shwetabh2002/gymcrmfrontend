@@ -36,6 +36,23 @@ export interface Member {
   startingDate?: string | null;
   expiryDate?: string | null;
   memberStatus: "ACTIVE" | "INACTIVE" | "SUSPENDED" | "EXPIRED";
+  onboardingStatus?:
+    | "ACTIVE"
+    | "AWAITING_MANDATE"
+    | "AWAITING_PAYMENT"
+    | "CANCELLED"
+    | null;
+  lastCheckoutSessionId?: string | null;
+  lastCheckoutStatus?:
+    | "PENDING"
+    | "MANDATE_PENDING"
+    | "PAID"
+    | "FAILED"
+    | "EXPIRED"
+    | "CANCELLED"
+    | null;
+  lastCheckoutFailureReason?: string | null;
+  lastCheckoutExpiresAt?: string | null;
   locationId?: string | null;
   currentSubscriptionId?: string | null;
   /** Present on create response when initial payment was recorded */
