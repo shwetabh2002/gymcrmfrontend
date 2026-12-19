@@ -22,9 +22,12 @@ export type WalletSummary = {
   nextReleaseAt: string | null;
   feesPending: number;
   holdDays: number;
+  /** "3 days" in production, "10 minutes" on UAT. */
+  holdLabel?: string;
   platformFeePercent: number;
   minPayout: number;
   cooldownHours: number;
+  cooldownLabel?: string;
   payoutDriver: "RAZORPAYX" | "MANUAL";
   centralized: boolean;
   profileConfigured: boolean;
@@ -157,6 +160,7 @@ export type WalletAdminOverview = {
     razorpayxConfigured: boolean;
     razorpayxWebhookSecretSet: boolean;
     holdDays: number;
+    holdLabel?: string;
     cooldownHours: number;
     minPayout: number;
     platformFeePercent: number;

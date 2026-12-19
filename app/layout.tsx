@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Providers from "./providers";
+import EnvBanner from "./(app)/components/EnvBanner";
 
 export const metadata: Metadata = {
   title: "GymFlow",
@@ -16,6 +17,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
+        <EnvBanner />
         <Providers>{children}</Providers>
       </body>
     </html>

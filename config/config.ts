@@ -155,6 +155,7 @@ export const API_CONFIG = {
     INQUIRIES: "/platform/inquiries",
     INQUIRY: (id: string) => `/platform/inquiries/${id}`,
     RUN_BILLING: "/platform/billing/run",
+    RAZORPAY_SETUP: "/platform/razorpay-setup",
   },
 
   ACTIVITY_LOGS: {

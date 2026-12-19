@@ -16,7 +16,23 @@ export const APP_CONFIG = {
     process.env.NEXT_PUBLIC_API_BASE_URL || DEFAULTS.apiBaseUrl,
   ),
   appName: process.env.NEXT_PUBLIC_APP_NAME || DEFAULTS.appName,
+  /**
+   * Which deployment this build talks to: production, uat or development.
+   * Next.js builds always run with NODE_ENV=production, so the deployment is
+   * its own variable: UAT builds set NEXT_PUBLIC_APP_ENV=uat (npm run
+   * build:uat). Unset → "production" for a build, "development" for next dev.
+   * Anything but "production" shows the test-mode banner.
+   */
+  appEnv: (
+    process.env.NEXT_PUBLIC_APP_ENV ||
+    (process.env.NODE_ENV === "production" ? "production" : "development")
+  )
+    .trim()
+    .toLowerCase(),
 } as const;
+
+/** True only on the live deployment (real money, live Razorpay). */
+export const isProductionApp = APP_CONFIG.appEnv === "production";
 
 /** Axios client behaviour. */
 export const HTTP_CONFIG = {

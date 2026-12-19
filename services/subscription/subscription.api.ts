@@ -262,7 +262,43 @@ export type PlatformActivityFeed = {
   }>;
 };
 
+export interface RazorpayWebhookSetup {
+  where: string;
+  url: string;
+  secretEnv: string;
+  secretSet: boolean;
+  events: string[];
+  enabled?: boolean;
+}
+
+/** GET /platform/razorpay-setup — what to configure for this server. */
+export interface RazorpaySetup {
+  env: "development" | "production";
+  razorpayMode: "test" | "live";
+  dashboard: string;
+  backendPublicUrl: string;
+  crmPublicUrl: string;
+  reachableFromInternet: boolean;
+  paymentsWebhook: RazorpayWebhookSetup;
+  payoutsWebhook: RazorpayWebhookSetup;
+  oauthRedirectUri: string;
+  keys: {
+    platformKeyId: string | null;
+    platformKeyMode: "test" | "live" | null;
+    platformKeySecretSet: boolean;
+    razorpayxAccountSet: boolean;
+    razorpayxOwnKeys: boolean;
+  };
+  timings: Record<string, string>;
+  mocksAllowed: boolean;
+  problems: string[];
+  warnings: string[];
+}
+
 export const platformApi = {
+  razorpaySetup: () =>
+    requestService.get<RazorpaySetup>(API_CONFIG.PLATFORM.RAZORPAY_SETUP),
+
   overview: () =>
     requestService.get<PlatformOverview>(API_CONFIG.PLATFORM.OVERVIEW),
 

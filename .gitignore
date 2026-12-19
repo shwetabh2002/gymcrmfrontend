@@ -33,6 +33,7 @@ yarn-error.log*
 # env files — never commit secrets; keep .env.example tracked
 .env*
 !.env.example
+!.env.uat.example
 
 # vercel
 .vercel

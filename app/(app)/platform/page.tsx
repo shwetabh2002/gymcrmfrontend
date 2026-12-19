@@ -17,6 +17,7 @@ import { downloadPaidPlatformInvoice } from "@/lib/downloadPlatformInvoice";
 import { EASE_OUT_EXPO } from "@/config/motion";
 import styles from "../profile/Profile.module.css";
 import PayoutsPanel from "./PayoutsPanel";
+import RazorpaySetupPanel from "./RazorpaySetupPanel";
 
 const STATUS_FILTERS = [
   "ALL",
@@ -257,6 +258,9 @@ export default function PlatformPage() {
 
       {/* Gym wallets and the payout approval queue. */}
       {isSuperAdmin ? <PayoutsPanel /> : null}
+
+      {/* Webhook URLs, events and key mode to configure for this server. */}
+      {isSuperAdmin ? <RazorpaySetupPanel /> : null}
 
       {/* Trials about to end — the list worth acting on today. */}
       {overview?.trialsEndingSoon?.length ? (

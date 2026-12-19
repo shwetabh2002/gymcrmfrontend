@@ -113,7 +113,7 @@ export default function PayoutsPanel() {
   const t = overview?.totals;
   const stats = [
     { label: "Owed to gyms", value: money(t?.owedToGyms ?? 0), hint: "held + available + in payout", tone: "var(--text-1)" },
-    { label: "On hold", value: money(t?.held ?? 0), hint: `${cfg?.holdDays ?? 3}-day hold`, tone: "#b26a00" },
+    { label: "On hold", value: money(t?.held ?? 0), hint: `${cfg?.holdLabel ?? `${cfg?.holdDays ?? 3} days`} hold`, tone: "#b26a00" },
     { label: "Withdrawable", value: money(t?.available ?? 0), hint: `${t?.gyms ?? 0} gyms`, tone: "#1b7f43" },
     {
       label: "Awaiting approval",

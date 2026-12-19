@@ -245,7 +245,7 @@ export default function WalletSettings() {
       value: summary?.heldBalance ?? 0,
       hint: summary?.nextReleaseAt
         ? `Next release ${fmtDate(summary.nextReleaseAt)}`
-        : `${summary?.holdDays ?? 3}-day settlement hold`,
+        : `${summary?.holdLabel ?? `${summary?.holdDays ?? 3} days`} settlement hold`,
       tone: "#b26a00",
     },
     {
@@ -283,7 +283,7 @@ export default function WalletSettings() {
         Members&apos; online payments are collected by the platform and kept separately for
         your gym. Each payment is credited after Razorpay&apos;s fee
         {summary?.platformFeePercent ? ` and a ${summary.platformFeePercent}% platform fee` : ""},
-        held for {summary?.holdDays ?? 3} days while Razorpay settles it, then becomes
+        held for {summary?.holdLabel ?? `${summary?.holdDays ?? 3} days`} while Razorpay settles it, then becomes
         available to withdraw to your bank or UPI.
       </p>
 
@@ -340,7 +340,7 @@ export default function WalletSettings() {
               new Date(profile.payoutsBlockedUntil) > new Date() ? (
                 <p style={{ margin: "6px 0 0", color: "#b26a00", fontSize: "0.85rem" }}>
                   For safety, withdrawals open {fmtDate(profile.payoutsBlockedUntil)} (
-                  {summary?.cooldownHours ?? 24}h after a change).
+                  {summary?.cooldownLabel ?? `${summary?.cooldownHours ?? 24} hours`} after a change).
                 </p>
               ) : null}
             </div>
@@ -426,7 +426,7 @@ export default function WalletSettings() {
             </div>
             <p style={{ ...muted, margin: "10px 0 0" }}>
               Details are stored encrypted. Changing them pauses withdrawals for{" "}
-              {summary?.cooldownHours ?? 24} hours, cancels any pending request and emails
+              {summary?.cooldownLabel ?? `${summary?.cooldownHours ?? 24} hours`}, cancels any pending request and emails
               every admin of this gym.
             </p>
             <div className={styles.formActions} style={{ padding: 0, marginTop: 12 }}>
