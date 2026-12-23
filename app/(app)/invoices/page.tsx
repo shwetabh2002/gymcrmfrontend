@@ -438,6 +438,7 @@ export default function InvoicesPage() {
               className={styles.pageBtn}
               disabled={page <= 1}
               onClick={() => setPage((x) => Math.max(1, x - 1))}
+              aria-label="Previous page"
             >
               ‹
             </button>
@@ -452,6 +453,7 @@ export default function InvoicesPage() {
               className={styles.pageBtn}
               disabled={page >= pages}
               onClick={() => setPage((x) => x + 1)}
+              aria-label="Next page"
             >
               ›
             </button>

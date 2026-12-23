@@ -1,7 +1,8 @@
 .wrapper {
   display: flex;
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
   overflow: hidden;
   background: var(--bg);
   font-family: var(--sans);
@@ -13,6 +14,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -27,3 +29,18 @@
 .content::-webkit-scrollbar { width: 5px; }
 .content::-webkit-scrollbar-track { background: transparent; }
 .content::-webkit-scrollbar-thumb { background: #d0d1d4; border-radius: 999px; }
+
+/* Phone / tablet: dims the page behind the open sidebar drawer. */
+.scrim {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(31, 34, 41, 0.45);
+  }
+}

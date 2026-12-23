@@ -13,8 +13,8 @@
   inset: 0;
   margin: auto;
   z-index: 101;
-  background: #111;
-  border: 1px solid #232323;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   width: 680px;
   max-width: calc(100vw - 2rem);
@@ -31,21 +31,21 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 1.4rem 1.6rem 1.2rem;
-  border-bottom: 1px solid #1e1e1e;
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
 .modalTitle {
   font-size: 1rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text);
   margin: 0 0 3px;
   letter-spacing: -0.01em;
 }
 
 .modalSubtitle {
   font-size: 0.75rem;
-  color: #555;
+  color: var(--text-3);
   margin: 0;
   font-family: var(--mono, monospace);
   letter-spacing: 0.02em;
@@ -57,17 +57,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  color: #555;
+  color: var(--text-3);
   cursor: pointer;
   font-size: 0.8rem;
   flex-shrink: 0;
   transition: color 0.12s, background 0.12s;
   margin-top: 2px;
 }
-.modalClose:hover { color: #ccc; background: #222; }
+.modalClose:hover { color: var(--text); background: var(--surface-3); }
 
 /* Scrollable body */
 .scrollBody {
@@ -90,9 +90,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: #444;
+  color: var(--text-3);
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid #1e1e1e;
+  border-bottom: 1px solid var(--border);
   margin-bottom: -0.5rem;
 }
 
@@ -123,17 +123,17 @@
 
 .label {
   font-size: 0.72rem;
-  color: #666;
+  color: var(--text-3);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .input {
-  background: #161616;
-  border: 1px solid #242424;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  color: #e8e8e8;
+  color: var(--text);
   font-size: 0.85rem;
   padding: 0.6rem 0.8rem;
   outline: none;
@@ -142,9 +142,9 @@
   font-family: inherit;
   box-sizing: border-box;
 }
-.input:focus { border-color: var(--red, #e63946); background: #181818; }
+.input:focus { border-color: var(--red, #e63946); background: var(--surface); }
 .input:disabled { opacity: 0.45; cursor: not-allowed; }
-.input option { background: #1a1a1a; }
+.input option { background: var(--surface); }
 
 .phoneRow {
   display: flex;
@@ -179,9 +179,9 @@
   justify-content: flex-end;
   gap: 0.65rem;
   padding: 1rem 1.6rem;
-  border-top: 1px solid #1e1e1e;
+  border-top: 1px solid var(--border);
   flex-shrink: 0;
-  background: #0e0e0e;
+  background: var(--surface);
 }
 
 .btnPrimary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--red); color: #fff; border: none; padding: 0 18px; min-height: 44px; border-radius: var(--radius-sm); font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 0; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s, background 0.15s; box-shadow: var(--btn-shadow); }
@@ -208,17 +208,17 @@
 /* Delete message */
 .deleteMsg {
   font-size: 0.9rem;
-  color: #999;
+  color: var(--text-2);
   line-height: 1.6;
   padding: 0 1.6rem;
 }
-.deleteMsg strong { color: #fff; }
+.deleteMsg strong { color: var(--text); }
 
 .hint {
   display: block;
   margin-top: 4px;
   font-size: 11px;
-  color: #888;
+  color: var(--text-2);
   line-height: 1.35;
 }
 
@@ -226,10 +226,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border: 1px solid #262626;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px;
-  background: #121212;
+  background: var(--surface);
 }
 
 .checkoutMetaRow {
@@ -246,7 +246,7 @@
   gap: 6px;
   background: rgba(230, 57, 70, 0.13);
   border: 1px solid rgba(230, 57, 70, 0.35);
-  color: #ffd5d9;
+  color: var(--red-deep);
   padding: 6px 10px;
   border-radius: 999px;
   font-size: 12px;
@@ -274,10 +274,10 @@
 }
 
 .lifecyclePaymentCard {
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
-  background: #121212;
+  background: var(--surface);
 }
 
 .lifecyclePaymentHead {
@@ -300,7 +300,7 @@
 }
 
 .lifecyclePaymentGrid strong {
-  color: #e8e8e8;
+  color: var(--text);
   font-weight: 600;
   word-break: break-word;
 }

@@ -607,7 +607,7 @@ export function RecordPaymentModal({ onClose }: { onClose: () => void }) {
           <div className={styles.paymentSummary}>
             <div className={styles.paymentSummaryDetail}>
               Total:{" "}
-              <strong style={{ color: "#ccc" }}>
+              <strong style={{ color: "var(--text)" }}>
                 ₹{selectedSub.planPrice.toLocaleString()}
               </strong>
               {" · "}Paid:{" "}

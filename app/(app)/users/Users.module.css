@@ -12,7 +12,7 @@
 
 /* Buttons */
 .btnPrimary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--red); color: #fff; border: none; padding: 0 18px; min-height: 44px; border-radius: var(--radius-sm); font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 0; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s, background 0.15s; box-shadow: var(--btn-shadow); }
-.btnPrimary:hover { background: #e65c48; }
+.btnPrimary:hover { background: var(--red-deep); }
 .btnSecondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #fff; color: var(--text); border: 1px solid var(--border-2); padding: 0 16px; min-height: 44px; border-radius: var(--radius-sm); font-family: var(--sans); font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
 .btnSecondary:hover { background: var(--cream); border-color: var(--border-2); color: var(--text); }
 
@@ -22,8 +22,8 @@
 .statLabel { font-family: var(--sans); font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--text-2); display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .statLabelDot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; }
 .statVal { font-family: var(--sans); font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); line-height: 1; font-variant-numeric: tabular-nums; }
-.statValGreen { color: #5ab870; }
-.statValRed { color: #c45c5c; }
+.statValGreen { color: var(--green-text); }
+.statValRed { color: var(--red-deep); }
 
 /* Card */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
@@ -51,8 +51,8 @@
 .table tbody tr:hover { background: #fffdf9; }
 .cellMono { font-family: var(--mono); font-size: 11px; color: var(--text-2); }
 .cellPerson { font-size: 12px; color: var(--text); font-weight: 500; }
-.cellGreen { color: #5ab870 !important; }
-.cellRed { color: #c45c5c !important; }
+.cellGreen { color: var(--green-text) !important; }
+.cellRed { color: var(--red-deep) !important; }
 
 /* Avatar */
 .avatarCell { display: flex; align-items: center; gap: 10px; }
@@ -70,9 +70,9 @@
 .badgeExpired { background: #f2f2ef; color: #62646b; border: none; }
 
 /* Member type badges */
-.badgeNew     { background: rgba(99,179,237,0.08);  color: #60a5d4; border: 1px solid rgba(99,179,237,0.18); }
+.badgeNew     { background: rgba(99,179,237,0.08);  color: #1d5fa8; border: 1px solid rgba(99,179,237,0.18); }
 .badgeOld     { background: rgba(200,170,100,0.08); color: #b89a55; border: 1px solid rgba(200,170,100,0.18); }
-.badgeRenewal { background: rgba(160,120,220,0.08); color: #9b7ec8; border: 1px solid rgba(160,120,220,0.18); }
+.badgeRenewal { background: rgba(160,120,220,0.08); color: var(--lavender-ink); border: 1px solid rgba(160,120,220,0.18); }
 
 /* Training type badges */
 .badgePT { background: #fff0d9; color: #a15b00; border: none; }
@@ -83,7 +83,7 @@
 .rowActions { display: flex; align-items: center; gap: 5px; }
 .iconBtn { width: 26px; height: 26px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: var(--text-2); font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.1s, color 0.1s, border-color 0.1s; }
 .iconBtn:hover { background: var(--surface-3); color: var(--text); border-color: var(--border); }
-.iconBtnDanger:hover { background: rgba(212,43,43,0.07); color: #c45c5c; border-color: rgba(212,43,43,0.2); }
+.iconBtnDanger:hover { background: rgba(212,43,43,0.07); color: var(--red-deep); border-color: rgba(212,43,43,0.2); }
 
 /* Pagination */
 .pagination { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 10px; background: #fffdf9; }

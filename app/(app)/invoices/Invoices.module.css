@@ -12,16 +12,18 @@
 
 /* Buttons */
 .btnPrimary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--red); color: #fff; border: none; padding: 0 18px; min-height: 44px; border-radius: var(--radius-sm); font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 0; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s, background 0.15s; box-shadow: var(--btn-shadow); }
-.btnPrimary:hover { background: #e65c48; }
+.btnPrimary:hover { background: var(--red-deep); }
 .btnGhost {
   background: transparent;
-  color: var(--text-2, #999);
-  border: 1px solid var(--border, #2a2a2a);
+  color: var(--text-2);
+  border: 1px solid var(--border-2);
   padding: 8px 14px;
   border-radius: 5px;
   font-size: 12px;
   cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
+.btnGhost:hover:not(:disabled) { background: var(--cream); border-color: var(--text-3); color: var(--text); }
 .modalBackdrop {
   position: fixed;
   inset: 0;
@@ -71,23 +73,24 @@
 /* Badges */
 .badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--sans); font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .badge::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
-.badgePaid     { background: rgba(62,201,90,0.07);   color: #5ab870;  border: 1px solid rgba(62,201,90,0.15); }
+.badgePaid     { background: rgba(62,201,90,0.07);   color: var(--green-text);  border: 1px solid rgba(62,201,90,0.15); }
 .badgePending { background: #e6f0ff; color: #3565a2; border: none; }
-.badgeFailed   { background: rgba(212,43,43,0.07);   color: #c45c5c;  border: 1px solid rgba(212,43,43,0.15); }
+.badgeFailed   { background: rgba(212,43,43,0.07);   color: var(--red-deep);  border: 1px solid rgba(212,43,43,0.15); }
 .badgeRefunded { background: rgba(255,255,255,0.03); color: var(--text-2); border: 1px solid var(--border); }
 
 /* Row actions */
 .rowActions { display: flex; align-items: center; gap: 5px; }
 .iconBtn { width: 26px; height: 26px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: var(--text-2); font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.1s, color 0.1s, border-color 0.1s; }
 .iconBtn:hover { background: var(--surface-3); color: var(--text); border-color: var(--border); }
-.iconBtnDanger:hover { background: rgba(212,43,43,0.07); color: #c45c5c; border-color: rgba(212,43,43,0.2); }
+.iconBtnDanger:hover { background: rgba(212,43,43,0.07); color: var(--red-deep); border-color: rgba(212,43,43,0.2); }
 
 /* Pagination */
 .pagination { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 10px; background: #fffdf9; }
 .paginationInfo { font-family: var(--mono); font-size: 10px; color: var(--text-2); letter-spacing: 0.04em; }
 .paginationBtns { display: flex; gap: 3px; }
 .pageBtn { min-width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #fff; color: var(--text-2); font-family: var(--sans); font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.1s, color 0.1s; padding: 0 8px; }
-.pageBtn:hover { background: var(--surface-2); color: var(--text); }
+.pageBtn:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.pageBtn:disabled { opacity: 0.4; cursor: not-allowed; }
 .pageBtnActive { background: var(--surface-3); border-color: var(--border-2); color: var(--text); }
 
 @media (max-width: 900px) {

@@ -105,8 +105,8 @@ export default function InvoiceTaxEditModal({
               zIndex: 120,
               width: 420,
               maxWidth: "calc(100vw - 2rem)",
-              background: "var(--surface, #111)",
-              border: "1px solid var(--border, #242424)",
+              background: "var(--surface)",
+              border: "1px solid var(--border)",
               borderRadius: 12,
               padding: 20,
             }}
@@ -118,7 +118,7 @@ export default function InvoiceTaxEditModal({
               style={{
                 margin: "0 0 14px",
                 fontSize: 12,
-                color: "var(--text-2, #888)",
+                color: "var(--text-2)",
               }}
             >
               Switch included ↔ excluded without changing the payment amount (
@@ -129,7 +129,7 @@ export default function InvoiceTaxEditModal({
               style={{
                 display: "block",
                 fontSize: 11,
-                color: "#888",
+                color: "var(--text-2)",
                 marginBottom: 6,
               }}
             >
@@ -143,9 +143,9 @@ export default function InvoiceTaxEditModal({
                 marginBottom: 12,
                 padding: "8px 10px",
                 borderRadius: 6,
-                border: "1px solid #2a2a2a",
-                background: "#161616",
-                color: "#eee",
+                border: "1px solid var(--border-2)",
+                background: "var(--surface)",
+                color: "var(--text)",
               }}
             >
               <option value="included">Included in amount</option>
@@ -156,7 +156,7 @@ export default function InvoiceTaxEditModal({
               style={{
                 display: "block",
                 fontSize: 11,
-                color: "#888",
+                color: "var(--text-2)",
                 marginBottom: 6,
               }}
             >
@@ -173,9 +173,9 @@ export default function InvoiceTaxEditModal({
                 marginBottom: 14,
                 padding: "8px 10px",
                 borderRadius: 6,
-                border: "1px solid #2a2a2a",
-                background: "#161616",
-                color: "#eee",
+                border: "1px solid var(--border-2)",
+                background: "var(--surface)",
+                color: "var(--text)",
                 boxSizing: "border-box",
               }}
             />
@@ -183,19 +183,19 @@ export default function InvoiceTaxEditModal({
             <div
               style={{
                 fontSize: 12,
-                color: "#aaa",
+                color: "var(--text-2)",
                 lineHeight: 1.6,
                 marginBottom: 16,
                 padding: "10px 12px",
                 borderRadius: 8,
-                border: "1px solid #242424",
+                border: "1px solid var(--border)",
               }}
             >
               <div>Taxable {money(preview.subtotal)}</div>
               <div>
                 GST {money(preview.taxAmount)} ({taxPercentage}% {taxMode})
               </div>
-              <div style={{ color: "#eee", fontWeight: 600 }}>
+              <div style={{ color: "var(--text)", fontWeight: 600 }}>
                 Invoice total {money(preview.totalAmount)}
               </div>
             </div>

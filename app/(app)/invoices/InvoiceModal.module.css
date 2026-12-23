@@ -13,8 +13,8 @@
   margin-top: -280px;
   margin-left: -280px;
   z-index: 101;
-  background: #111;
-  border: 1px solid #2a2a2a;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   padding: 1.75rem;
   width: 560px;
@@ -32,20 +32,20 @@
 .modalTitle {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--text);
 }
 
 .closeBtn {
   background: none;
   border: none;
-  color: #666;
+  color: var(--text-3);
   font-size: 1rem;
   cursor: pointer;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   transition: color 0.2s;
 }
-.closeBtn:hover { color: #fff; }
+.closeBtn:hover { color: var(--text); }
 
 .fields {
   display: flex;
@@ -68,17 +68,17 @@
 
 .label {
   font-size: 0.78rem;
-  color: #888;
+  color: var(--text-2);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .input {
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  color: #fff;
+  color: var(--text);
   font-size: 0.9rem;
   padding: 0.6rem 0.85rem;
   outline: none;
@@ -101,18 +101,18 @@
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  border: 1px solid #2a2a2a;
-  background: #1a1a1a;
-  color: #666;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-3);
   cursor: pointer;
   transition: all 0.15s;
 }
-.statusChip:hover { color: #fff; border-color: #444; }
+.statusChip:hover { color: var(--text); border-color: var(--border); }
 
 .chipPaid     { background: rgba(62,201,90,0.12);  color: #3ec95a; border-color: rgba(62,201,90,0.3); }
-.chipPending  { background: rgba(240,164,75,0.12); color: #f0a44b; border-color: rgba(240,164,75,0.3); }
-.chipFailed   { background: rgba(230,57,70,0.12);  color: #f07070; border-color: rgba(230,57,70,0.3); }
-.chipRefunded { background: rgba(255,255,255,0.06); color: #aaa;   border-color: #333; }
+.chipPending  { background: rgba(240,164,75,0.12); color: var(--orange-text); border-color: rgba(240,164,75,0.3); }
+.chipFailed   { background: rgba(230,57,70,0.12);  color: var(--red-deep); border-color: rgba(230,57,70,0.3); }
+.chipRefunded { background: var(--surface-3); color: var(--text-2);   border-color: var(--border); }
 
 .errorMsg {
   font-size: 0.85rem;
@@ -131,7 +131,7 @@
 }
 
 .btnPrimary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--red); color: #fff; border: none; padding: 0 18px; min-height: 44px; border-radius: var(--radius-sm); font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 0; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s, background 0.15s; box-shadow: var(--btn-shadow); }
-.btnPrimary:hover { background: #e65c48; }
+.btnPrimary:hover { background: var(--red-deep); }
 
 .btnSecondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #fff; color: var(--text); border: 1px solid var(--border-2); padding: 0 16px; min-height: 44px; border-radius: var(--radius-sm); font-family: var(--sans); font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
 .btnSecondary:hover { background: var(--cream); border-color: var(--border-2); color: var(--text); }

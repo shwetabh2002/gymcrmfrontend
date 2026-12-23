@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/context/AuthContext";
 import { canAccessRoute, getDefaultRoute } from "@/lib/rbac";
@@ -15,6 +15,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, loading, user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  // Phone / tablet: the sidebar is a drawer opened from the header.
+  const [navOpen, setNavOpen] = useState(false);
+  const [navPath, setNavPath] = useState(pathname);
+  if (navPath !== pathname) {
+    // Close the drawer whenever the route changes.
+    setNavPath(pathname);
+    setNavOpen(false);
+  }
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
@@ -55,10 +63,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={styles.wrapper}>
-      <Sidebar />
+      <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
+      {navOpen ? (
+        <div className={styles.scrim} onClick={() => setNavOpen(false)} aria-hidden />
+      ) : null}
 
       <div className={styles.main}>
-        <Header />
+        <Header onMenu={() => setNavOpen(true)} />
         <div className={styles.content}>
           {/* Shows only when the trial is running out or billing needs action. */}
           <SubscriptionBanner />

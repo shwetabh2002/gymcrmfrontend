@@ -11,8 +11,8 @@
   inset: 0;
   margin: auto;
   z-index: 101;
-  background: #111;
-  border: 1px solid #2a2a2a;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   padding: 2rem;
   width: 620px;
@@ -36,13 +36,13 @@
 .modalTitle {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--text);
 }
 
 .closeBtn {
   background: none;
   border: none;
-  color: #666;
+  color: var(--text-3);
   font-size: 1rem;
   cursor: pointer;
   padding: 0.25rem 0.5rem;
@@ -50,7 +50,7 @@
   transition: color 0.2s;
 }
 
-.closeBtn:hover { color: #fff; }
+.closeBtn:hover { color: var(--text); }
 
 .fields {
   display: flex;
@@ -73,17 +73,17 @@
 
 .label {
   font-size: 0.78rem;
-  color: #888;
+  color: var(--text-2);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .input {
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  color: #fff;
+  color: var(--text);
   font-size: 0.9rem;
   padding: 0.65rem 0.85rem;
   outline: none;
@@ -106,12 +106,12 @@
 
 .deleteMsg {
   font-size: 0.92rem;
-  color: #aaa;
+  color: var(--text-2);
   line-height: 1.6;
   margin-bottom: 1.5rem;
 }
 
-.deleteMsg strong { color: #fff; }
+.deleteMsg strong { color: var(--text); }
 
 .modalFooter {
   display: flex;

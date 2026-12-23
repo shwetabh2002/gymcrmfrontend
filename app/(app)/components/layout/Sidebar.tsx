@@ -12,7 +12,13 @@ function initials(name: string) {
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 }
 
-export default function Sidebar() {
+export default function Sidebar({
+  open = false,
+  onClose,
+}: {
+  open?: boolean;
+  onClose?: () => void;
+}) {
   const pathname = usePathname();
   const { user } = useAuth();
   const { gymName, logoUrl } = useBranding();
@@ -20,7 +26,15 @@ export default function Sidebar() {
   const brandInitials = initials(gymName || "GA");
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} ${open ? styles.open : ""}`}>
+      <button
+        type="button"
+        className={styles.closeNav}
+        onClick={onClose}
+        aria-label="Close menu"
+      >
+        ✕
+      </button>
       <div className={styles.brand}>
         <div className={styles.brandRow}>
           {logoUrl ? (
@@ -66,6 +80,7 @@ export default function Sidebar() {
               key={href}
               href={href}
               className={`${styles.navLink} ${isActive ? styles.active : ""}`}
+              onClick={onClose}
             >
               <span className={styles.navIcon}>{icon}</span>
               {label}

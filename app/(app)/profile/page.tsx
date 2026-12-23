@@ -142,13 +142,13 @@ export default function ProfilePage() {
                       alignItems: "center",
                     }}
                   >
-                    <span style={{ fontSize: "0.78rem", color: "#555" }}>
+                    <span style={{ fontSize: "0.78rem", color: "var(--text-2)" }}>
                       {s.label}
                     </span>
                     <span
                       style={{
                         fontSize: "0.88rem",
-                        color: "#ccc",
+                        color: "var(--text)",
                         fontWeight: 600,
                       }}
                     >

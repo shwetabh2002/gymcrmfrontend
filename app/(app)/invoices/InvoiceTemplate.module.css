@@ -205,7 +205,7 @@
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #999;
+  color: var(--text-2);
   margin-bottom: 6px;
   font-family: var(--mono, "Monaco", "Courier New", monospace);
 }
@@ -238,7 +238,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #999;
+  color: var(--text-2);
   margin: 0 0 8px 0;
   font-family: var(--mono, "Monaco", "Courier New", monospace);
 }
@@ -266,7 +266,7 @@
 
 .detailLabel {
   font-size: 12px;
-  color: #999;
+  color: var(--text-2);
   font-weight: 500;
   font-family: var(--mono, "Monaco", "Courier New", monospace);
   letter-spacing: 0.02em;
@@ -402,7 +402,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #c9913e;
+  color: var(--orange-text);
   margin: 0 0 8px 0;
   font-family: var(--mono, "Monaco", "Courier New", monospace);
 }
@@ -450,7 +450,7 @@
 
 .footerText {
   font-size: 12px;
-  color: #999;
+  color: var(--text-2);
   margin: 0;
   font-family: var(--mono, "Monaco", "Courier New", monospace);
   letter-spacing: 0.02em;

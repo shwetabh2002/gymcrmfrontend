@@ -228,7 +228,7 @@ export default function MemberLifecycleModal({
                             style={{
                               fontSize: 13,
                               fontWeight: 600,
-                              color: "#e8e8e8",
+                              color: "var(--text)",
                             }}
                           >
                             {ev.title}
@@ -255,10 +255,10 @@ export default function MemberLifecycleModal({
                           borderRadius: 8,
                           padding: "10px 12px",
                           fontSize: 12,
-                          color: "#bbb",
+                          color: "var(--text-2)",
                         }}
                       >
-                        <div style={{ color: "#e8e8e8", fontWeight: 600 }}>
+                        <div style={{ color: "var(--text)", fontWeight: 600 }}>
                           {planName(s)} · {s.subscriptionStatus}
                         </div>
                         <div>
@@ -291,7 +291,7 @@ export default function MemberLifecycleModal({
                         className={styles.lifecyclePaymentCard}
                       >
                         <div className={styles.lifecyclePaymentHead}>
-                          <div style={{ color: "#e8e8e8", fontWeight: 700 }}>
+                          <div style={{ color: "var(--text)", fontWeight: 700 }}>
                             {money(p.amount)} · {p.paymentMode}
                           </div>
                           <div className={styles.hint}>

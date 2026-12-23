@@ -136,7 +136,12 @@
   font-size: 11px;
   color: var(--text-3);
 }
-.typeCardOn {
+.typeCard:hover {
+  border-color: var(--text-3);
+  background: var(--surface-3);
+}
+.typeCardOn,
+.typeCardOn:hover {
   border-color: rgba(192, 57, 43, 0.55);
   background: rgba(192, 57, 43, 0.06);
 }
@@ -169,6 +174,11 @@
   color: var(--text-2);
   line-height: 1.35;
 }
+.packCard:hover {
+  border-color: var(--text-3);
+  background: var(--surface-3);
+}
+.packCardOn:hover,
 .packCardOn {
   border-color: rgba(192, 57, 43, 0.55);
   background: rgba(192, 57, 43, 0.06);
@@ -303,7 +313,7 @@
   justify-content: center;
   width: 22px;
   height: 22px;
-  color: #b0b0b0;
+  color: var(--text-3);
   font-size: 11px;
   line-height: 1;
   border: none;
@@ -336,6 +346,7 @@
 
 .formActions { padding: 14px 18px 0; display: flex; justify-content: flex-end; }
 .primaryBtn { background: var(--text); color: #fff; border: none; padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.primaryBtn:hover:not(:disabled) { background: #000; }
 .primaryBtn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .chipBtn {
@@ -373,7 +384,7 @@
 .permTags { display: flex; flex-wrap: wrap; gap: 4px; max-width: 220px; }
 .tag { font-family: var(--mono); font-size: 9px; padding: 2px 6px; border-radius: 3px; background: var(--surface-3); color: var(--text-2); border: 1px solid var(--border); }
 
-.statusOn { font-family: var(--mono); font-size: 10px; color: #5ab870; letter-spacing: 0.04em; text-transform: uppercase; }
+.statusOn { font-family: var(--mono); font-size: 10px; color: var(--green-text); letter-spacing: 0.04em; text-transform: uppercase; }
 .statusOff { font-family: var(--mono); font-size: 10px; color: var(--text-3); letter-spacing: 0.04em; text-transform: uppercase; }
 
 .rowActions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -388,10 +399,10 @@
   white-space: nowrap;
 }
 .iconBtn:hover { background: var(--surface-3); color: var(--text); }
-.iconDanger:hover { background: rgba(212,43,43,0.07); color: #c45c5c; border-color: rgba(212,43,43,0.25); }
+.iconDanger:hover { background: rgba(212,43,43,0.07); color: var(--red-deep); border-color: rgba(212,43,43,0.25); }
 
 .empty, .emptyError { padding: 28px 22px; font-size: 13px; color: var(--text-2); margin: 0; }
-.emptyError { color: #c45c5c; }
+.emptyError { color: var(--red-deep); }
 
 @media (max-width: 980px) {
   .split { grid-template-columns: 1fr; }

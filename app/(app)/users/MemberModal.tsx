@@ -498,6 +498,8 @@ export default function MemberModal({
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     const { name, value } = e.target;
+    // A validation message is stale once the user edits the form.
+    setError("");
 
     if (name === "planId") {
       applyPlan(value);
@@ -619,6 +621,8 @@ export default function MemberModal({
             name: form.name.trim(),
             phone: form.phone.trim(),
             countryCode,
+            // Empty string clears the email on the server.
+            email: form.email.trim(),
             registrationDate: form.registrationDate || undefined,
             dob: form.dob || undefined,
             instagramHandle: form.instagramHandle || undefined,
@@ -700,6 +704,7 @@ export default function MemberModal({
         name: form.name.trim(),
         phone: form.phone.trim(),
         countryCode,
+        email: form.email.trim() || undefined,
         registrationDate: form.registrationDate || undefined,
         dob: form.dob || undefined,
         instagramHandle: form.instagramHandle || undefined,

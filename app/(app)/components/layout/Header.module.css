@@ -100,3 +100,61 @@
   font-size: 14px;
   line-height: 1;
 }
+
+/* Opens the sidebar drawer — phone / tablet only. */
+.menuBtn {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .header {
+    padding: 0 14px;
+    min-height: 60px;
+    gap: 10px;
+  }
+
+  .menuBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-2);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .menuBtn:hover {
+    background: var(--cream);
+  }
+
+  .crumb,
+  .status {
+    display: none;
+  }
+
+  .left {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .page {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .logoutText {
+    display: none;
+  }
+
+  .logoutBtn {
+    padding: 10px 12px;
+  }
+}

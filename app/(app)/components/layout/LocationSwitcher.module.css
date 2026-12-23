@@ -10,24 +10,31 @@
   font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--text-3);
 }
 
 .select {
   width: 100%;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f2f2f2;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  color: var(--text);
+  cursor: pointer;
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 12px;
   outline: none;
 }
 
+.select:hover { border-color: var(--text-3); }
+
 .select:focus {
-  border-color: rgba(226, 61, 43, 0.55);
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--red-dim);
 }
 
+.select:disabled { opacity: 0.6; cursor: wait; }
+
 .select option {
-  color: #111;
+  color: var(--text);
+  background: var(--surface);
 }

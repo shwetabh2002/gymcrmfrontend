@@ -27,7 +27,7 @@
 
 .sub {
   margin: 8px 0 0;
-  color: #666;
+  color: var(--text-3);
   font-size: 13px;
   max-width: 520px;
   line-height: 1.45;
@@ -72,7 +72,7 @@
 .panelHead span {
   font-family: "DM Mono", monospace;
   font-size: 11px;
-  color: #888;
+  color: var(--text-2);
 }
 
 .list {
@@ -101,7 +101,7 @@
 .rowMeta {
   margin-top: 4px;
   font-size: 11px;
-  color: #888;
+  color: var(--text-2);
   font-family: "DM Mono", monospace;
 }
 
@@ -128,26 +128,50 @@
   flex-direction: column;
   gap: 6px;
   font-size: 11px;
-  color: #666;
+  color: var(--text-3);
   font-family: "DM Mono", monospace;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-.form input {
+.form input,
+.form select {
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 6px;
   padding: 10px 12px;
   font-size: 14px;
   font-family: "DM Sans", sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
   color: #1a1a1a;
   background: #fafaf8;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form input:hover,
+.form select:hover {
+  border-color: rgba(0, 0, 0, 0.24);
+}
+
+.form input:focus,
+.form select:focus {
+  outline: none;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--red-dim);
+  background: #fff;
 }
 
 .two {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.two > * {
+  min-width: 0;
 }
 
 .primaryBtn,
@@ -161,8 +185,13 @@
 }
 
 .primaryBtn {
-  background: #1a1a1a;
+  background: var(--red);
   color: #fff;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background: var(--red-deep);
 }
 
 .primaryBtn:disabled {
@@ -172,8 +201,15 @@
 
 .ghostBtn {
   background: transparent;
-  border-color: rgba(0, 0, 0, 0.15);
-  color: #333;
+  border-color: var(--border-2);
+  color: var(--text-2);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.ghostBtn:hover:not(:disabled) {
+  background: var(--cream);
+  border-color: var(--text-3);
+  color: var(--text);
 }
 
 .error {
@@ -187,6 +223,6 @@
 
 .muted {
   padding: 18px;
-  color: #888;
+  color: var(--text-2);
   font-size: 13px;
 }

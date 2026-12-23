@@ -355,11 +355,30 @@ export default function PlansPage() {
             plans
           </span>
           <div className={styles.paginationBtns}>
-            <button className={styles.pageBtn}>‹</button>
-            <button className={`${styles.pageBtn} ${styles.pageBtnActive}`}>
+            {/* All plans fit on one page; the arrows stay for layout but are inert. */}
+            <button
+              type="button"
+              className={styles.pageBtn}
+              disabled
+              aria-label="Previous page"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className={`${styles.pageBtn} ${styles.pageBtnActive}`}
+              aria-current="page"
+            >
               1
             </button>
-            <button className={styles.pageBtn}>›</button>
+            <button
+              type="button"
+              className={styles.pageBtn}
+              disabled
+              aria-label="Next page"
+            >
+              ›
+            </button>
           </div>
         </div>
       </motion.div>

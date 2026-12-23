@@ -18,8 +18,8 @@
   --border-2: #dedbd3;
   --line: #e8e4dc;
 
-  --red: #ff725c;
-  --red-bright: #ff8a78;
+  --red: #e8553d;
+  --red-bright: #ff725c;
   --red-deep: #c84535;
   --red-dim: rgba(255, 114, 92, 0.1);
   --red-glow: rgba(255, 114, 92, 0.18);
@@ -33,7 +33,7 @@
 
   --text: #1f2229;
   --text-2: #71747d;
-  --text-3: #9a9ca3;
+  --text-3: #7d8088;
   --ink: #1f2229;
   --muted: #71747d;
 
@@ -52,11 +52,13 @@
   --radius-xl: 22px;
   --shadow: 0 7px 24px rgba(31, 34, 41, 0.035);
   --shadow-lg: 0 16px 40px rgba(31, 34, 41, 0.08);
-  --btn-shadow: 0 5px 0 var(--red-deep);
+  --btn-shadow: 0 5px 0 #a8382a;
   --btn-shadow-lime: 0 5px 0 var(--lime-deep);
 }
 
-html { background: var(--bg); }
+/* The app has one light theme: keep native controls (date pickers, file
+   inputs, selects, scrollbars) light even when the OS is in dark mode. */
+html { background: var(--bg); color-scheme: light; }
 
 body {
   margin: 0;
@@ -69,6 +71,25 @@ body {
 }
 
 button, input, select, textarea { font: inherit; }
+/* Typed text and placeholders readable everywhere, unless a module overrides. */
+input, select, textarea { color: var(--text); accent-color: var(--red); }
+input::placeholder, textarea::placeholder { color: var(--text-3); opacity: 1; }
+input[type="file"] { color: var(--text-2); font-size: 13px; max-width: 100%; }
+input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-2);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+input[type="file"]::file-selector-button:hover { background: var(--cream); border-color: var(--text-3); }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 ::selection { background: var(--lime); color: var(--ink); }

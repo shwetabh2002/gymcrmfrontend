@@ -201,3 +201,28 @@
   color: var(--red);
   padding-bottom: 0;
 }
+
+@media (max-width: 900px) {
+  .headerVariant {
+    min-width: 0;
+    flex: 0 1 240px;
+  }
+
+  .headerVariant .trigger {
+    padding: 6px 10px;
+  }
+
+  .headerVariant .triggerTitle {
+    max-width: 100%;
+  }
+
+  .headerVariant .panel {
+    position: fixed;
+    top: 64px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    min-width: 0;
+    max-height: min(360px, calc(100dvh - 88px));
+  }
+}

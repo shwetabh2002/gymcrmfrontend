@@ -519,7 +519,7 @@
   margin: 0;
   flex: 1;
   font-size: 0.8rem;
-  color: rgba(248, 250, 252, 0.35);
+  color: rgba(248, 250, 252, 0.55);
 }
 
 .footerNav {
@@ -600,8 +600,14 @@
   .btnOnDark {
     border-bottom: none;
     background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(248, 250, 252, 0.22);
     border-radius: 7px;
     padding: 0 16px;
+  }
+
+  .btnQuiet:hover,
+  .btnOnDark:hover {
+    background: rgba(255, 255, 255, 0.14);
   }
 
   .product {

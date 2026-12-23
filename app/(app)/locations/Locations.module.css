@@ -23,7 +23,7 @@
 
 .sub {
   margin: 8px 0 0;
-  color: #666;
+  color: var(--text-3);
   font-size: 13px;
   max-width: 520px;
   line-height: 1.45;
@@ -64,7 +64,7 @@
 .panelHead span {
   font-family: "DM Mono", monospace;
   font-size: 11px;
-  color: #888;
+  color: var(--text-2);
 }
 
 .list { list-style: none; margin: 0; padding: 0; }
@@ -94,7 +94,7 @@
 .rowMeta {
   margin-top: 4px;
   font-size: 11px;
-  color: #888;
+  color: var(--text-2);
   font-family: "DM Mono", monospace;
 }
 
@@ -105,7 +105,7 @@
   margin-top: 10px;
   max-width: 320px;
   font-size: 11px;
-  color: #666;
+  color: var(--text-3);
   font-family: "DM Mono", monospace;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -140,7 +140,7 @@
 
 .pillMuted {
   background: rgba(0, 0, 0, 0.04);
-  color: #777;
+  color: var(--text-2);
   border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
@@ -173,7 +173,7 @@
   flex-direction: column;
   gap: 6px;
   font-size: 11px;
-  color: #666;
+  color: var(--text-3);
   font-family: "DM Mono", monospace;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -188,12 +188,33 @@
   font-family: "DM Sans", sans-serif;
   color: #1a1a1a;
   background: #fafaf8;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form input[type="text"]:hover,
+.form input:not([type]):hover {
+  border-color: rgba(0, 0, 0, 0.24);
+}
+
+.form input[type="text"]:focus,
+.form input:not([type]):focus {
+  outline: none;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--red-dim);
+  background: #fff;
 }
 
 .two {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.two > * {
+  min-width: 0;
 }
 
 .check {
@@ -204,20 +225,22 @@
   font-family: "DM Sans", sans-serif !important;
   font-size: 13px !important;
   letter-spacing: 0 !important;
-  color: #333 !important;
+  color: var(--text-3) !important;
 }
 
 .primary {
   border: 0;
   border-radius: 6px;
-  background: #1a1a1a;
+  background: var(--red);
   color: #fff;
+  font-weight: 600;
+  transition: background 0.15s;
   padding: 11px 14px;
   font-size: 13px;
-  font-weight: 540;
   cursor: pointer;
 }
 
+.primary:hover:not(:disabled) { background: var(--red-deep); }
 .primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .error {
@@ -231,6 +254,6 @@
 
 .muted {
   padding: 18px;
-  color: #888;
+  color: var(--text-2);
   font-size: 13px;
 }

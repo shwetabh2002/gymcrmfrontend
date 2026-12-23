@@ -75,10 +75,12 @@
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: minmax(220px, 1.5fr) repeat(auto-fit, minmax(150px, 1fr));
+  /* Flex-wrap instead of a fixed-minimum grid: fields drop to the next line
+     when the card is narrow, so nothing is clipped at the card's edge. */
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px 14px;
-  align-items: end;
+  align-items: flex-end;
 }
 
 .field {
@@ -86,9 +88,10 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  flex: 1 1 150px;
 }
 
-.fieldGrow { grid-column: span 1; }
+.fieldGrow { flex: 1.5 1 220px; }
 
 .label {
   font-family: var(--sans);
@@ -125,6 +128,12 @@
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
   padding-right: 28px;
+}
+.control:hover,
+.select:hover,
+.input:hover,
+.searchInput:hover {
+  border-color: var(--text-3);
 }
 .control:focus,
 .select:focus,
@@ -188,6 +197,6 @@
 }
 
 @media (max-width: 720px) {
-  .grid { grid-template-columns: 1fr 1fr; }
-  .fieldGrow { grid-column: 1 / -1; }
+  .field { flex-basis: 40%; }
+  .fieldGrow { flex-basis: 100%; }
 }

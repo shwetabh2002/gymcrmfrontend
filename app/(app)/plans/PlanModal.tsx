@@ -31,6 +31,8 @@ export default function PlanModal({ open, onClose, existing }: Props) {
 
   const [form, setForm] = useState<CreatePlanPayload>(EMPTY);
   const [error, setError] = useState("");
+  // Keep the typed price as text so an empty field shows its placeholder instead of a stuck "0".
+  const [priceText, setPriceText] = useState("");
   const [mounted, setMounted] = useState(false);
 
   const { mutate: createPlan, isPending: creating } = useCreatePlan();
@@ -50,8 +52,10 @@ export default function PlanModal({ open, onClose, existing }: Props) {
         price: existing.price,
         description: existing.description ?? "",
       });
+      setPriceText(String(existing.price));
     } else {
       setForm(EMPTY);
+      setPriceText("");
     }
     setError("");
   }, [existing, open]);
@@ -60,6 +64,7 @@ export default function PlanModal({ open, onClose, existing }: Props) {
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     const { name, value } = e.target;
+    if (name === "price") setPriceText(value);
     setForm((prev) => ({
       ...prev,
       [name]: name === "duration" || name === "price" ? Number(value) : value,
@@ -73,6 +78,10 @@ export default function PlanModal({ open, onClose, existing }: Props) {
     }
     if (form.duration < 1) {
       setError("Duration must be at least 1.");
+      return;
+    }
+    if (priceText.trim() === "") {
+      setError("Enter a price (use 0 for a free plan).");
       return;
     }
     if (form.price < 0) {
@@ -176,7 +185,7 @@ export default function PlanModal({ open, onClose, existing }: Props) {
                   type="number"
                   min={0}
                   placeholder="e.g. 1500"
-                  value={form.price}
+                  value={priceText}
                   onChange={handleChange}
                 />
               </div>

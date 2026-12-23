@@ -387,7 +387,7 @@ export default function GymBrandingSettings() {
                 onChange={(e) => handleUpload(e, "logo")}
                 disabled={uploadAsset.isPending}
               />
-              <span style={{ fontSize: "0.72rem", color: "#888" }}>
+              <span style={{ fontSize: "0.72rem", color: "var(--text-2)" }}>
                 Max {resolveUploadLimits(settings?.upload).maxFileMb}MB
               </span>
             </div>
