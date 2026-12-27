@@ -56,8 +56,8 @@ export default function PaymentSettingsPage() {
       ) : (
         <>
           <PaymentFeatureUnlocks />
-          <AutopaySettings />
           <RazorpaySettings />
+          <AutopaySettings />
           <WalletSettings />
           <WhatsAppSettings />
           <EmailTemplateSettings />

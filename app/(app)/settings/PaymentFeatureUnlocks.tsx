@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useQuery } from "@tanstack/react-query";
+import { subscriptionApi } from "@/services/subscription/subscription.api";
 import { useAuth } from "@/lib/context/AuthContext";
 import {
   useGymSettings,
@@ -18,14 +20,14 @@ type FlagKey =
 
 const ROWS: { key: FlagKey; label: string; hint: string }[] = [
   {
-    key: "featureAutopayUnlocked",
-    label: "UPI Autopay",
-    hint: "Unlock Autopay + Razorpay for this gym. Gym can then connect Razorpay and turn Autopay ON.",
+    key: "featureRazorpayUnlocked",
+    label: "Online payments",
+    hint: "Gym can take one-time online payments from members (Razorpay QR / payment link). Money is collected on the platform Razorpay account and credited to this gym's wallet — the gym never connects its own Razorpay.",
   },
   {
-    key: "featureRazorpayUnlocked",
-    label: "Razorpay only",
-    hint: "Unlock Razorpay connect / keys without Autopay (online one-time payments).",
+    key: "featureAutopayUnlocked",
+    label: "UPI Autopay (recurring)",
+    hint: "Gym can set up recurring UPI Autopay mandates for members. Turns on Online payments too. The gym then switches Autopay ON in its own Payment settings.",
   },
   {
     key: "featureWhatsappUnlocked",
@@ -53,6 +55,17 @@ export default function PaymentFeatureUnlocks() {
   const { data: settings, isLoading } = useGymSettings(
     isSuper && !!user?.companyId,
   );
+  const { data: sub } = useQuery({
+    queryKey: ["subscription", user?.companyId ?? null],
+    queryFn: subscriptionApi.mine,
+    enabled: isSuper && !!user?.companyId,
+  });
+  // The gym's plan can include Autopay (and with it online payments): then the
+  // per-gym switch adds nothing and cannot take it away, so say so.
+  const planHasAutopay = (sub?.planFeatures ?? []).includes("AUTOPAY");
+  const fromPlan = (key: FlagKey) =>
+    planHasAutopay &&
+    (key === "featureAutopayUnlocked" || key === "featureRazorpayUnlocked");
   const update = useUpdateGymSettings();
   const [local, setLocal] = useState<Record<FlagKey, boolean>>({
     featureAutopayUnlocked: false,
@@ -84,9 +97,13 @@ export default function PaymentFeatureUnlocks() {
   const toggle = async (key: FlagKey, next: boolean) => {
     const prev = { ...local };
     const patch: Partial<Record<FlagKey, boolean>> = { [key]: next };
-    // Autopay depends on Razorpay — unlock both so gym can connect + switch ON
+    // Autopay runs on online payments: unlocking it unlocks both, and locking
+    // online payments locks Autopay too, so the two never disagree.
     if (key === "featureAutopayUnlocked" && next) {
       patch.featureRazorpayUnlocked = true;
+    }
+    if (key === "featureRazorpayUnlocked" && !next) {
+      patch.featureAutopayUnlocked = false;
     }
     setLocal((s) => ({ ...s, ...patch }));
     try {
@@ -94,9 +111,11 @@ export default function PaymentFeatureUnlocks() {
       toast.success(
         next
           ? key === "featureAutopayUnlocked"
-            ? "Autopay + Razorpay unlocked — gym can connect Razorpay and turn Autopay ON"
+            ? "UPI Autopay and online payments unlocked — the gym can now switch Autopay ON in Payment settings"
             : `${ROWS.find((r) => r.key === key)?.label} unlocked for this gym`
-          : `${ROWS.find((r) => r.key === key)?.label} locked (Coming soon)`,
+          : key === "featureRazorpayUnlocked" && local.featureAutopayUnlocked
+            ? "Online payments and UPI Autopay locked (Coming soon)"
+            : `${ROWS.find((r) => r.key === key)?.label} locked (Coming soon)`,
       );
     } catch (e: any) {
       setLocal(prev);
@@ -117,15 +136,17 @@ export default function PaymentFeatureUnlocks() {
         className={styles.pageDesc}
         style={{ margin: "0 0 12px", padding: 0, maxWidth: 640 }}
       >
-        These modules stay Coming soon for every gym until you unlock them here.
-        Everything here is gym-specific — only the gym you are viewing is affected.
+        These modules stay Coming soon for a gym until you unlock them here, or
+        until its plan includes them. Everything here is gym-specific — only the
+        gym you are viewing is affected.
       </p>
       {isLoading ? (
         <p style={{ color: "var(--text-3)", fontSize: "0.85rem" }}>Loading…</p>
       ) : (
         <div style={{ display: "grid", gap: 12 }}>
           {ROWS.map((row) => {
-            const on = local[row.key];
+            const planned = fromPlan(row.key);
+            const on = planned || local[row.key];
             return (
               <div
                 key={row.key}
@@ -159,13 +180,30 @@ export default function PaymentFeatureUnlocks() {
                   >
                     {row.hint}
                   </p>
+                  {planned ? (
+                    <p
+                      style={{
+                        margin: "4px 0 0",
+                        fontSize: "0.8rem",
+                        color: "var(--text-2)",
+                        maxWidth: 420,
+                      }}
+                    >
+                      Included in this gym&apos;s {sub?.planName ?? ""} plan, so
+                      it is on whatever this switch says.
+                    </p>
+                  ) : null}
                 </div>
                 <label
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 8,
-                    cursor: update.isPending ? "wait" : "pointer",
+                    cursor: planned
+                      ? "default"
+                      : update.isPending
+                        ? "wait"
+                        : "pointer",
                     fontFamily: "var(--mono)",
                     fontSize: 11,
                     letterSpacing: "0.06em",
@@ -175,11 +213,11 @@ export default function PaymentFeatureUnlocks() {
                   <input
                     type="checkbox"
                     checked={on}
-                    disabled={update.isPending}
+                    disabled={planned || update.isPending}
                     onChange={(e) => toggle(row.key, e.target.checked)}
                     style={{ width: 16, height: 16 }}
                   />
-                  {on ? "UNLOCKED" : "LOCKED"}
+                  {planned ? "IN PLAN" : on ? "UNLOCKED" : "LOCKED"}
                 </label>
               </div>
             );

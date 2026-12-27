@@ -233,6 +233,14 @@ export default function SubscriptionPage() {
             {status.text}
           </span>
         </div>
+        <p
+          className={styles.pageDesc}
+          style={{ margin: 0, padding: "12px 22px 0" }}
+        >
+          What your gym pays GymFlow to use the software. This is separate from
+          member payments: those are set up in Payment settings and land in
+          your Wallet.
+        </p>
 
         <div className={styles.formGrid}>
           <div>
@@ -330,7 +338,10 @@ export default function SubscriptionPage() {
               {sub.currentPeriodEnd
                 ? ` through ${formatDate(sub.currentPeriodEnd)}`
                 : ""}
-              . You can keep using the CRM; renew or switch plans anytime.
+              .{" "}
+              {sub.mandateApproved && !sub.cancelledAt
+                ? "Plan Autopay will charge the next period automatically — nothing to do."
+                : "You can keep using the CRM; renew or switch plans anytime."}
             </p>
           ) : null}
         </div>
@@ -376,7 +387,7 @@ export default function SubscriptionPage() {
                     disabled={busy}
                     onClick={() => startBilling("autopay")}
                   >
-                    Enable Autopay
+                    Enable plan Autopay
                   </button>
                 ) : null}
                 <button
@@ -460,7 +471,7 @@ export default function SubscriptionPage() {
               onClick={() => startBilling("autopay")}
               style={{ width: "100%", minHeight: 72 }}
             >
-              Autopay (UPI mandate)
+              Plan Autopay (UPI mandate)
               <span
                 style={{
                   display: "block",
@@ -470,7 +481,7 @@ export default function SubscriptionPage() {
                   marginTop: 4,
                 }}
               >
-                Auto-debit every period after you approve
+                GymFlow auto-debits your plan fee each period after you approve
               </span>
             </button>
             <button

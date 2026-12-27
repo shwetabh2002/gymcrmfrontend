@@ -115,7 +115,7 @@ export default function AutopaySettings() {
       id: "rzp",
       title: "Platform payments ready",
       detail:
-        "No gym Razorpay connect needed. Member collections run on platform Razorpay; set Wallet payout details to withdraw.",
+        "Nothing to connect on your side: member payments run on the platform Razorpay account. Add your bank / UPI in Wallet & Withdrawals to receive the money.",
       done: !!rzp?.connected || !!rzp?.centralizedReady || !!rzp?.memberPaymentsCentralized,
       kind: "live",
     },
@@ -152,7 +152,11 @@ export default function AutopaySettings() {
     return (
       <ComingSoonCard
         title="UPI Autopay"
-        description="Autopay is locked for this gym. Platform admin can unlock it per gym when you are ready to go live with recurring UPI mandates."
+        description={
+          user?.role === "SUPER_ADMIN"
+            ? "UPI Autopay is locked for this gym. Unlock it in Platform unlocks above."
+            : "UPI Autopay is not enabled for this gym yet. Ask the platform admin to unlock it when you want members to pay renewals by recurring UPI mandate."
+        }
       />
     );
   }
@@ -176,9 +180,10 @@ export default function AutopaySettings() {
       ) : (
         <div className={styles.body}>
           <p className={styles.desc}>
-            Default is OFF. Cash and Online collection work without it. Turn ON
-            only if this gym wants recurring UPI Autopay, then complete the
-            setup checklist.
+            Default is OFF. Cash and one-time online payments work without it.
+            Turn ON only if this gym wants members to pay renewals by recurring
+            UPI Autopay. Autopay runs on the platform Razorpay account and the
+            money lands in your Wallet — you do not connect your own Razorpay.
           </p>
 
           {error ? <p className={styles.alertError}>{error}</p> : null}
@@ -189,7 +194,7 @@ export default function AutopaySettings() {
               <p className={styles.toggleTitle}>Enable for this gym</p>
               <p className={styles.toggleHint}>
                 {enabled
-                  ? "Autopay is ON. Connect Razorpay below, then add members with UPI Autopay — show them the QR to approve."
+                  ? "Autopay is ON. Add members with UPI Autopay and show them the QR to approve — no Razorpay setup is needed on your side."
                   : "Autopay is OFF. Members and payments work normally without recurring Autopay."}
               </p>
             </div>
@@ -294,10 +299,10 @@ export default function AutopaySettings() {
                   />
                 </label>
               </div>
-              {rzp?.connected && rzp?.mandateCapable === false ? (
+              {rzp && rzp.mandateCapable === false ? (
                 <p className={styles.toggleHint} style={{ paddingTop: 10 }}>
-                  Razorpay connection needs re-authorization — reconnect below
-                  for live UPI Autopay.
+                  Platform payments are not set up yet, so mandates cannot be
+                  created. Ask the platform admin.
                 </p>
               ) : null}
             </div>
@@ -321,7 +326,7 @@ export default function AutopaySettings() {
                     ? "Checking Razorpay…"
                     : infraReady
                       ? "Ready — add members with UPI Autopay and show the QR."
-                      : "Pending — connect Razorpay below first."}
+                      : "Pending — platform payments are not set up yet. Ask the platform admin."}
               </p>
             </div>
 
@@ -370,8 +375,8 @@ export default function AutopaySettings() {
             {enabled && !depsLoading ? (
               <div className={styles.footer}>
                 <p className={styles.live}>
-                  Live: Razorpay{" "}
-                  {rzp?.connected ? "connected" : "not connected"} · Member
+                  Platform payments{" "}
+                  {rzp?.connected ? "ready" : "not set up yet"} · Member
                   flow: QR / link (WhatsApp coming soon)
                 </p>
                 <button

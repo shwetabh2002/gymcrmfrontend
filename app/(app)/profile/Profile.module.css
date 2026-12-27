@@ -71,6 +71,9 @@
 .btnPrimary:hover { background: var(--red-deep); }
 .btnSecondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #fff; color: var(--text); border: 1px solid var(--border-2); padding: 0 16px; min-height: 44px; border-radius: var(--radius-sm); font-family: var(--sans); font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
 .btnSecondary:hover { background: var(--cream); border-color: var(--border-2); color: var(--text); }
+.btnPrimary:disabled, .btnSecondary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.btnPrimary:disabled:hover { background: var(--red); }
+.btnSecondary:disabled:hover { background: #fff; }
 
 /* Activity log */
 .logList { list-style: none; margin: 0; padding: 6px 0; }

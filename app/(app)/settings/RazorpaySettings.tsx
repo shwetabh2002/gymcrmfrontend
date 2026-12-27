@@ -10,6 +10,7 @@ import { subscriptionApi } from "@/services/subscription/subscription.api";
 
 export default function RazorpaySettings() {
   const { user } = useAuth();
+  const isSuper = user?.role === "SUPER_ADMIN";
   const companyId = user?.companyId ?? null;
   const { data: gymSettings, isLoading: gymLoading } = useGymSettings(
     !!companyId,
@@ -46,8 +47,12 @@ export default function RazorpaySettings() {
   if (!unlocked) {
     return (
       <ComingSoonCard
-        title="Payments — Razorpay"
-        description="Online payments are locked for this gym. Platform admin can unlock it when you are ready to collect member payments."
+        title="Online payments"
+        description={
+          isSuper
+            ? "Online payments are locked for this gym. Unlock them in Platform unlocks above."
+            : "Online payments are not enabled for this gym yet. Ask the platform admin to unlock them. You never need to connect your own Razorpay."
+        }
       />
     );
   }
@@ -62,7 +67,7 @@ export default function RazorpaySettings() {
       <div className={styles.cardHeader}>
         <h2 className={styles.cardTitle}>
           <span className={styles.cardTitleBar} />
-          Payments — Razorpay
+          Online payments
         </h2>
         <span className={styles.cardBadge}>
           {ready ? "Platform managed" : "Not ready"}
@@ -73,8 +78,10 @@ export default function RazorpaySettings() {
         style={{ margin: "0", padding: "12px 22px 0" }}
       >
         {ready
-          ? "Member online payments and UPI Autopay run on platform Razorpay. Gyms do not connect their own Razorpay. Set UPI/bank details in Wallet & Withdrawals to receive settlements."
-          : "Platform Razorpay keys are missing. Ask super admin to configure PLATFORM_RAZORPAY keys before collecting member payments."}
+          ? "Members pay online (QR / payment link, and UPI Autopay if it is on) into the platform Razorpay account. Each payment is credited to this gym's wallet, held briefly while Razorpay settles it, and then you can withdraw it to your bank / UPI from Wallet & Withdrawals. Nothing to connect on your side."
+          : isSuper
+            ? "Platform Razorpay keys are missing on the server (PLATFORM_RAZORPAY_KEY_ID / PLATFORM_RAZORPAY_KEY_SECRET). Online member payments cannot start until they are set."
+            : "Online payments are not set up on the platform yet. Ask the platform admin."}
       </p>
 
       {loading ? (
@@ -102,8 +109,9 @@ export default function RazorpaySettings() {
             <div style={{ gridColumn: "1 / -1" }}>
               <label className={styles.formLabel}>UPI Autopay mandates</label>
               <p style={{ color: "var(--text-1)", margin: "0 0 4px" }}>
-                Live on platform account — members approve mandates here, and
-                money is credited to this gym wallet after capture.
+                {gymSettings?.autopayEnabled
+                  ? "On — members approve a UPI mandate once, renewals are then debited automatically and credited to this gym wallet."
+                  : "Off for this gym. Turn it on in the UPI Autopay card below if you want recurring renewals."}
               </p>
             </div>
           ) : null}

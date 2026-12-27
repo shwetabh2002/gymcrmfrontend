@@ -145,8 +145,8 @@ export default function RazorpaySetupPanel() {
             <Webhook title="Payouts webhook (RazorpayX)" w={data.payoutsWebhook} />
 
             <div style={{ ...muted }}>
-              Only if gyms connect their own Razorpay (OAuth): redirect URI{" "}
-              <code style={mono}>{data.oauthRedirectUri}</code>
+              Gyms never connect their own Razorpay: every member payment is
+              collected on this platform account and credited to the gym wallet.
             </div>
           </>
         ) : null}

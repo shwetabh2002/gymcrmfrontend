@@ -20,6 +20,8 @@ export type BillingSnapshot = {
   lastChargeAt?: string | null;
   billingMode?: "ONE_TIME" | "AUTOPAY" | null;
   features: string[];
+  /** Plan's own features, without SUPER_ADMIN per-gym unlocks. */
+  planFeatures?: string[];
   maxBranches: number | null;
   maxMembers: number | null;
   /** False once the account is read-only — the CRM hides write actions. */

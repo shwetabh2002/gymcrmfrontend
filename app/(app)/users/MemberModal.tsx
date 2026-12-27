@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import {
   useCreateMember,
   useUpdateMember,
@@ -196,6 +197,15 @@ export default function MemberModal({
   const { taxPercentage, taxMode } = resolveInvoiceTax(settings);
 
   const { mutateAsync: createMember, isPending: creating } = useCreateMember();
+  const queryClient = useQueryClient();
+  /** An online checkout was paid: the member now exists, so refresh every list it shows in. */
+  const finishPaidCheckout = () => {
+    for (const key of ["members", "users", "member-subscriptions", "payments", "analytics", "dues", "invoices", "renewals", "wallet"]) {
+      queryClient.invalidateQueries({ queryKey: [key] });
+    }
+    toast.success("Payment received — member is active.");
+    onClose();
+  };
   const { mutateAsync: updateMember, isPending: updating } = useUpdateMember();
   const { mutateAsync: uploadPhoto, isPending: uploadingPhoto } =
     useUploadMemberPhoto();
@@ -436,7 +446,7 @@ export default function MemberModal({
       setCheckout(s);
       setNextStatusCheckAt(Date.now() + 15000);
       if (s.status === "PAID") {
-        onClose();
+        finishPaidCheckout();
         return;
       }
       if (
@@ -446,7 +456,7 @@ export default function MemberModal({
       ) {
         setError(s.failureReason || `Checkout is ${s.status}.`);
       } else {
-        setError("Payment not confirmed yet. 15 sec baad phir check karein.");
+        setError("Payment not confirmed yet. Check again in 15 seconds.");
       }
     } catch (e: any) {
       setError(e?.response?.data?.message ?? "Could not check payment status.");
@@ -749,7 +759,7 @@ export default function MemberModal({
         rawMessage.toLowerCase().includes("authentication failed")
       ) {
         setError(
-          "Razorpay authentication failed. Payment Settings me Razorpay connection / API keys verify karke dobara try karein.",
+          "Online payment could not start: the platform Razorpay account rejected the request. Please contact the platform admin.",
         );
         return;
       }
@@ -812,8 +822,8 @@ export default function MemberModal({
                     </p>
                     <p className={styles.hint} style={{ marginBottom: 8 }}>
                       {checkout.enableAutopay
-                        ? "Member ko QR scan karwao — UPI app mein 1st payment + Autopay mandate approve hoga."
-                        : "Member ko QR scan karwao (ya link share karo) — sirf 1 baar ki payment hogi, koi Autopay mandate nahi lagega."}
+                        ? "Ask the member to scan the QR — in their UPI app they pay the first amount and approve the Autopay mandate."
+                        : "Ask the member to scan the QR (or share the link) — a single payment, no Autopay mandate."}
                     </p>
                     <div className={styles.checkoutMetaRow}>
                       <span className={styles.checkoutExpiryChip}>
@@ -1101,9 +1111,9 @@ export default function MemberModal({
                               marginBottom: 8,
                             }}
                           >
-                            Previous payment failed for this member. Details edit
-                            karke `Generate One-Time / Autopay QR-Link` se payment
-                            retry karein.
+                            Previous payment failed for this member. Check the
+                            details, then use Generate One-Time / Autopay QR-Link to
+                            try the payment again.
                           </div>
                           {retrySeed.lastCheckoutSessionId ? (
                             <button
@@ -1354,10 +1364,16 @@ export default function MemberModal({
                                   (isSingleRzp && !razorpayConnected) ||
                                   (isAutopay && !companyAutopayOn);
                                 let suffix = "";
-                                if (isSingleRzp && !razorpayConnected) {
-                                  suffix = " — connect Razorpay in Payment settings";
-                                } else if (isAutopay && !razorpayConnected) {
-                                  suffix = " — connect Razorpay first";
+                                if (
+                                  (isSingleRzp || isAutopay) &&
+                                  !razorpayEntitled
+                                ) {
+                                  suffix = " — not enabled for this gym (ask platform admin)";
+                                } else if (
+                                  (isSingleRzp || isAutopay) &&
+                                  !razorpayConnected
+                                ) {
+                                  suffix = " — platform payments not set up yet";
                                 } else if (isAutopay && !companyAutopayOn) {
                                   suffix = " — turn on in Payment settings";
                                 }
@@ -1433,12 +1449,12 @@ export default function MemberModal({
                           </div>
                           <span className={styles.hint}>
                             {form.paymentMode === "AUTOPAY"
-                              ? "Save ke baad QR dikhega — member scan karke 1st payment + UPI Autopay mandate approve karega."
+                              ? "After saving, a QR appears — the member scans it, pays the first amount and approves the UPI Autopay mandate."
                               : form.paymentMode === "RAZORPAY_SINGLE"
-                                ? "Save ke baad One-Time QR / Link dikhega — sirf 1 baar ki payment hogi, koi Autopay mandate nahi lagega."
+                                ? "After saving, a one-time QR / link appears — a single payment, no Autopay mandate."
                                 : "Welcome / receipt email optional."}
                             {!form.email
-                              ? " Email ke liye member ka email bharo."
+                              ? " Add the member's email to send it by email."
                               : ""}
                           </span>
                         </div>

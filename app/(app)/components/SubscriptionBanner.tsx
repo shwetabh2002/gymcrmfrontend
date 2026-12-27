@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { subscriptionApi } from "@/services/subscription/subscription.api";
 import { useAuth } from "@/lib/context/AuthContext";
+import { canEditGymSettings } from "@/lib/rbac";
 
 /**
  * Tells a gym where it stands with us, on every screen.
@@ -25,8 +26,15 @@ export default function SubscriptionBanner() {
 
   if (!data) return null;
 
+  // Paying for the gym's plan is the owner's job. Other staff only need to
+  // know when the account is read-only, and who can fix it.
+  const canManage =
+    user?.role === "SUPER_ADMIN" ||
+    canEditGymSettings(user?.role, user?.permissions);
   const tone = resolveTone(data);
   if (!tone) return null;
+  const readOnly = data.status === "READ_ONLY" || data.status === "CANCELLED";
+  if (!canManage && !readOnly) return null;
 
   return (
     <div
@@ -46,7 +54,10 @@ export default function SubscriptionBanner() {
       }}
     >
       <span style={{ fontWeight: 600 }}>{tone.title}</span>
-      <span style={{ opacity: 0.9 }}>{tone.detail}</span>
+      <span style={{ opacity: 0.9 }}>
+        {canManage ? tone.detail : "Ask your gym owner to renew the plan."}
+      </span>
+      {canManage ? (
       <Link
         href="/settings/subscription"
         style={{
@@ -63,6 +74,7 @@ export default function SubscriptionBanner() {
       >
         {tone.cta}
       </Link>
+      ) : null}
     </div>
   );
 }
@@ -90,7 +102,7 @@ function resolveTone(data: {
           ? "Subscription cancelled"
           : "Your trial has ended",
       detail:
-        "Your data is safe and still readable. Set up billing to add members and take payments again.",
+        "Your data is safe and still readable. Pay for your GymFlow plan to add members and take payments again.",
       cta: "Set up billing",
       background: "#fdeaea",
       color: "#b3261e",
@@ -100,10 +112,10 @@ function resolveTone(data: {
 
   if (data.status === "PAST_DUE") {
     return {
-      title: "Payment could not be collected",
+      title: "GymFlow plan payment could not be collected",
       detail:
         data.lastFailureReason ||
-        "We will retry shortly. Update your payment method to avoid interruption.",
+        "We will retry shortly. Pay once or set up plan Autopay to avoid interruption.",
       cta: "Fix payment",
       background: "#fff4e0",
       color: "#b26a00",
@@ -120,8 +132,8 @@ function resolveTone(data: {
           ? "Your trial ends today"
           : `Free trial · ${days} day${days === 1 ? "" : "s"} left`,
       detail: urgent
-        ? `You are on ${data.planName}. Set up billing now so nothing stops when the trial ends.`
-        : `You are on ${data.planName}. You can pick a plan and pay anytime before the trial ends.`,
+        ? `${data.planName} plan for your gym. Pay for it now (once, or with plan Autopay) so nothing stops when the trial ends.`
+        : `${data.planName} plan for your gym. Pay for it anytime before the trial ends — once, or with plan Autopay.`,
       cta: "View plan & pay",
       background: urgent ? "#fff4e0" : "#eef4ff",
       color: urgent ? "#b26a00" : "#1b4fd8",
